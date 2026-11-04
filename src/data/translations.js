@@ -45,8 +45,22 @@ export const translations = {
       row2: "CÓDIGO LIMPIO — DISEÑO DE INTERACCIÓN — GSAP — UI/UX — ",
     },
 
-    projects: {
-      sectionTitle: "Selected Works",
+   projects: {
+      sectionTitle: "Proyectos Destacados",
+      viewLive: "Visitar",
+      viewCode: "Código",
+      labTitle: "Laboratorio & Experimentos",
+      labSubtitle: "Exploraciones técnicas, microinteracciones y shaders",
+      descriptions: {
+        nuevamente:
+          "Suite B2B de autoría pedagógica con IA que transforma documentación técnica densa en rutas formativas de 5 estaciones interactivas, con anclaje RAG estricto y persistencia en OCI.",
+        mentis:
+          "Asistente clínico institucional con arquitectura RAG para recuperación contextual de información y flujos conversacionales empáticos.",
+        wordScroll:
+          "Experimento editorial interactivo con scrollytelling cinemático mediante GSAP y Lenis. Integra búsqueda semántica por intención con Google Gemini, micro-reseñas generadas dinámicamente ('La Esencia') y cartografía interactiva montada sobre una arquitectura serverless con Neon PostgreSQL.",
+        qualityTrack:
+          "Plataforma de aseguramiento y trazabilidad de calidad desarrollada en equipo simulando estándares corporativos ágiles.",
+      },
     },
     contact: {
       titleLine1: "Iniciemos",
@@ -100,8 +114,22 @@ export const translations = {
       row1: "CREATIVE DEVELOPMENT — PSYCHOLOGY — REACT — ",
       row2: "CLEAN CODE — INTERACTION DESIGN — GSAP — UI/UX — ",
     },
-    projects: {
+   projects: {
       sectionTitle: "Selected Works",
+      viewLive: "Live Demo",
+      viewCode: "Code",
+      labTitle: "Lab & Experiments",
+      labSubtitle: "Technical explorations, micro-interactions and shaders",
+      descriptions: {
+        nuevamente:
+          "B2B pedagogical authoring AI suite transforming dense technical docs into 5-stage interactive learning journeys, powered by strict RAG grounding and OCI persistence.",
+        mentis:
+          "AI clinical assistant featuring RAG architecture for context-aware knowledge retrieval and empathetic conversational flows.",
+        wordScroll:
+          "Creative frontend editorial experiment exploring international cultures, AI-generated insights via Google Gemini, and responsive GSAP scroll triggers integrated with serverless Neon PostgreSQL.",
+        qualityTrack:
+          "End-to-end quality assurance management suite developed under production-grade agile team collaboration.",
+      },
     },
     contact: {
       titleLine1: "Let’s start",
