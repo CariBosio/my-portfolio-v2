@@ -12,6 +12,7 @@ import Hero from "./components/Hero/Hero";
 import Bio from "./components/Bio/Bio";
 import Marquee from "./components/Marquee/Marquee";
 import Projects from "./components/Projects/Projects";
+// import LabExperiments from "./components/Projects/LabExperiments";
 import Contact from "./components/Contact/Contact";
 import "./App.css";
 
@@ -95,6 +96,8 @@ function App() {
         <Marquee />
 
         <Projects lenis={lenis} />
+
+        {/* <LabExperiments /> */}
 
         <Contact lenis={lenis} />
       </main>
