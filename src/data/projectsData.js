@@ -98,7 +98,16 @@ export const projectsData = [
     borderColor: "rgba(253, 159, 18, 0.3)",
     rotation: 3,
     endRotation: 0,
-    tags: ["React", "Team Simulation", "Clean Architecture", "REST API"],
+    tags: [
+  "React",
+  "TypeScript",
+  "Vite",
+  "RAG Architecture",
+  "n8n",
+  "PostgreSQL",
+  "Telegram Bot",
+  "ONE Alura Latam",
+],
   },
 ];
 
