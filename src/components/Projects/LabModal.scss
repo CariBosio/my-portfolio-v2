@@ -1,0 +1,333 @@
+// src/components/Projects/LabModal.scss
+
+.lab-modal-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(11, 11, 11, 0.85);
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
+  z-index: 10000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  visibility: hidden;
+  padding: 2rem;
+
+  .lab-modal-content {
+    width: 100%;
+    max-width: 850px;
+    max-height: 85vh; // Altura máxima proporcional a la pantalla
+    background: #141414;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 1.5rem;
+    padding: 2.8rem 3rem;
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8);
+    position: relative;
+    display: flex;
+    flex-direction: column; // Crucial para que el header quede fijo y la lista scrollee
+    overflow: hidden;
+
+    .lab-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 1.5rem;
+      flex-shrink: 0; // El header nunca se encoge ni se va con el scroll
+
+      .badge {
+        font-size: 0.72rem;
+        letter-spacing: 0.15em;
+        color: var(--accent-color);
+        font-weight: 600;
+      }
+
+      h2 {
+        font-family: var(--font-serif);
+        font-size: clamp(1.8rem, 3vw, 2.6rem);
+        font-weight: 400;
+        margin: 0.4rem 0;
+        color: var(--light-color);
+      }
+
+      p {
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 0.9rem;
+        margin: 0;
+      }
+
+      .close-lab-btn {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        color: #fff;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+
+        &:hover {
+          background: rgba(255, 255, 255, 0.1);
+          transform: rotate(90deg);
+          border-color: var(--accent-color);
+        }
+      }
+    }
+
+    /* --- LISTA CON SCROLL INTERNO Y ESTILO MINIMALISTA --- */
+    .lab-rows-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      flex: 1; // Ocupa todo el espacio restante disponible
+      max-height: 50vh; // Límite claro para disparar el scroll
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-right: 0.8rem; // Espacio para que la scrollbar no tape los botones
+
+      /* Scrollbar personalizada sutil */
+      &::-webkit-scrollbar {
+        width: 4px;
+      }
+
+      &::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.02);
+        border-radius: 4px;
+      }
+
+      &::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 4px;
+        transition: background 0.3s ease;
+
+        &:hover {
+          background: var(--accent-color);
+        }
+      }
+
+      /* Firefox */
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.15) rgba(255, 255, 255, 0.02);
+
+      .lab-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.25rem 0.5rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        transition:
+          background 0.3s ease,
+          border-color 0.3s ease;
+
+        &:last-child {
+          border-bottom: none;
+        }
+
+        &:hover {
+          border-color: rgba(255, 255, 255, 0.15);
+
+          .row-title {
+            color: var(--accent-color);
+          }
+        }
+
+        .row-main-link {
+          flex: 1;
+          text-decoration: none;
+          color: inherit;
+
+          .row-left {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+
+            .row-title {
+              font-size: 1.05rem;
+              font-weight: 400;
+              letter-spacing: -0.01em;
+              transition: color 0.3s ease;
+            }
+
+            .row-tech {
+              font-size: 0.72rem;
+              color: rgba(255, 255, 255, 0.4);
+              letter-spacing: 0.03em;
+            }
+          }
+        }
+
+        .row-right {
+          display: flex;
+          align-items: center;
+          gap: 1.8rem;
+
+          .row-year {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.35);
+            font-family: var(--font-sans);
+          }
+
+          .row-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+
+            .action-icon-btn {
+              position: relative; // Ancla indispensable para el tooltip
+              isolation: isolate; // Aísla el contexto de apilamiento en el elemento
+              display: inline-flex; // Obligatorio para que tanto <a> como <span> tengan caja sólida
+              align-items: center;
+              justify-content: center;
+              width: 32px;
+              height: 32px;
+              border-radius: 50%;
+              background: rgba(255, 255, 255, 0.03);
+              border: 1px solid rgba(255, 255, 255, 0.1);
+              color: rgba(255, 255, 255, 0.6);
+              text-decoration: none;
+              box-sizing: border-box;
+              transition: all 0.25s ease;
+
+              /* --- TOOLTIP PERSONALIZADO ESTILO AWWWARDS --- */
+              &[data-tooltip] {
+                &::after {
+                  content: attr(data-tooltip);
+                  position: absolute;
+                  top: 150%;
+                  /* Sale a la izquierda del botón, alineado al centro exacto del ícono */
+                  right: 50%;
+                  left: auto;
+                  bottom: auto;
+                  transform: translateY(-50%) translateX(6px);
+                  background: rgba(18, 18, 18, 0.96);
+                  border: 1px solid rgba(255, 255, 255, 0.14);
+                  color: rgba(255, 255, 255, 0.85);
+                  font-size: 0.68rem;
+                  font-family: var(--font-sans);
+                  font-weight: 500;
+                  letter-spacing: 0.04em;
+                  padding: 0.35rem 0.65rem;
+                  border-radius: 6px;
+                  white-space: nowrap;
+                  pointer-events: none;
+                  opacity: 0;
+                  visibility: hidden;
+                  backdrop-filter: blur(12px);
+                  -webkit-backdrop-filter: blur(12px);
+                  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.7);
+                  transition:
+                    opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+                    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+                    visibility 0.25s ease;
+                  z-index: 999;
+                }
+
+                &:hover::after {
+                  opacity: 1;
+                  visibility: visible;
+                  transform: translateY(-50%) translateX(0);
+                }
+              }
+
+              &:hover {
+                background: rgba(255, 255, 255, 0.1);
+                color: #ffffff;
+                border-color: rgba(255, 255, 255, 0.3);
+                transform: translateY(-2px);
+              }
+
+              &.live-btn:hover {
+                color: var(--accent-color);
+                border-color: var(--accent-color);
+              }
+
+              /* Estado inactivo cuando no hay link desplegado */
+              &.disabled {
+                /* 1. Quitamos opacity global para NO contaminar el tooltip ::after */
+                // opacity: 0.25; <-- ELIMINAR
+
+                /* 2. Atenuamos directamente el ícono y el botón con colores translúcidos */
+                background: rgba(255, 255, 255, 0.01);
+                border-color: rgba(255, 255, 255, 0.05);
+                color: rgba(
+                  255,
+                  255,
+                  255,
+                  0.25
+                ); // Apaga el SVG al 25% de luminosidad
+                cursor: not-allowed;
+                pointer-events: auto;
+                user-select: none;
+
+                svg {
+                  opacity: 0.35; // Apagamos solo el vector SVG
+                  transition: opacity 0.25s ease;
+                }
+
+                &:hover {
+                  background: rgba(255, 255, 255, 0.02);
+                  border-color: rgba(255, 255, 255, 0.08);
+                  color: rgba(255, 255, 255, 0.35);
+                  transform: none; // Sin saltos al pasar el mouse
+
+                  svg {
+                    opacity: 0.45;
+                  }
+
+                  /* 3. El tooltip ahora se muestra con 100% de opacidad y legibilidad plena */
+                  &::after {
+                    opacity: 1 !important;
+                    visibility: visible;
+                    background: rgba(20, 20, 20, 0.98);
+                    border-color: rgba(255, 255, 255, 0.16);
+                    color: rgba(255, 255, 255, 0.9);
+                    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.85);
+                  }
+                }
+              }
+
+              .row-arrow {
+                font-size: 1rem;
+                line-height: 1;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .lab-modal-overlay {
+    padding: 1rem;
+
+    .lab-modal-content {
+      padding: 1.8rem 1.4rem;
+      max-height: 90vh;
+
+      .lab-rows-list {
+        max-height: 58vh;
+        padding-right: 0.3rem;
+
+        .lab-row {
+          .row-right {
+            gap: 0.8rem;
+
+            .row-year {
+              display: none; // Ocultamos el año para dar prioridad a los botones
+            }
+          }
+        }
+      }
+    }
+  }
+}
