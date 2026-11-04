@@ -11,65 +11,71 @@
   overflow: hidden;
   background-color: var(--bg-color);
 
-  /* --- CAPA 1: PARTÍCULAS (FONDO) --- */
+  /* --- CAPA 1: PARTÍCULAS (LIMITADAS AL ÁREA IZQUIERDA) --- */
   .particles-bg {
     position: absolute;
     top: 0;
     left: 0;
-    width: 100%;
+    width: 60%;
     height: 100%;
-    z-index: 1; /* Al fondo */
-    pointer-events: auto; /* Interactúa con el mouse */
+    z-index: 1 !important;
+    pointer-events: auto;
     opacity: 0;
+    overflow: hidden;
+
+    -webkit-mask-image: linear-gradient(to right, black 70%, transparent 100%);
+    mask-image: linear-gradient(to right, black 70%, transparent 100%);
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100% !important;
+      height: 100% !important;
+      z-index: 1 !important;
+    }
   }
 
-  /* --- CAPA 2: FOTO VERTICAL --- */
+  /* --- CAPA 2: LIENZO DE RETRATO EN MOVIMIENTO --- */
   .hero-image-container {
     position: absolute;
     top: 0;
     right: 0;
     width: 0%;
     height: 100%;
-    z-index: 2; /* Encima de partículas */
-    pointer-events: none; /* Deja pasar el mouse hacia las partículas */
+    z-index: 2 !important;
+    pointer-events: none;
     overflow: hidden;
 
-    /* Máscara de desvanecido hacia el negro */
     -webkit-mask-image: linear-gradient(to right, transparent 0%, black 30%);
     mask-image: linear-gradient(to right, transparent 0%, black 30%);
 
-    img {
+    .hero-canvas {
       width: 100%;
       height: 100%;
-      object-fit: cover;
-      /* Foco arriba para ver la cara y el cuerpo hacia abajo */
-      object-position: center top;
-
+      display: block;
       filter: grayscale(100%) contrast(1.1);
-      opacity: 0.9;
-      /* ESCALA INICIAL: Un poco grande para hacer zoom-out al entrar */
-      transform: scale(1.3);
+      opacity: 1;
     }
   }
 
   /* --- CAPA 3: TEXTO (FRENTE) --- */
   .hero-content {
     position: relative;
-    z-index: 10; /* Muy por encima */
+    z-index: 10;
     text-align: left;
     max-width: 800px;
 
-    /* LOS WRAPPERS SON CLAVE PARA EL EFECTO "SPLIT/REVEAL" */
     .title-wrapper,
     .subtitle-wrapper {
-      overflow: hidden; /* Esconden lo que esté fuera de su caja */
+      overflow: hidden;
       position: relative;
-    //   border: 1px solid red;
     }
 
     .title-wrapper {
       margin-bottom: 10px;
     }
+
     .subtitle-wrapper {
       margin-top: 20px;
       margin-left: 10px;
@@ -84,8 +90,7 @@
       color: var(--text-color);
       letter-spacing: -0.03em;
       white-space: nowrap;
-      //   transform: translateY(110%);
-      opacity: 1; /* La opacidad la manejamos con el wrapper, pero dejémosla en 1 */
+      opacity: 1;
     }
 
     p {
@@ -96,8 +101,7 @@
       letter-spacing: 2px;
       text-transform: uppercase;
       margin: 0;
-      //   transform: translateY(150%);
-      opacity: 1; /* El subtítulo sí puede usar opacidad */
+      opacity: 1;
     }
   }
 
@@ -163,22 +167,20 @@
     align-items: center;
     padding-left: 0;
 
+    .particles-bg {
+      width: 100%;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 40%);
+      mask-image: linear-gradient(to bottom, transparent 0%, black 40%);
+    }
+
     .hero-image-container {
       width: 100%;
       height: 60%;
       top: 0;
       right: auto;
 
-      -webkit-mask-image: linear-gradient(
-        to bottom,
-        black 40%,
-        transparent 100%
-      );
+      -webkit-mask-image: linear-gradient(to bottom, black 40%, transparent 100%);
       mask-image: linear-gradient(to bottom, black 40%, transparent 100%);
-
-      img {
-        object-position: center top;
-      }
     }
 
     .hero-content {

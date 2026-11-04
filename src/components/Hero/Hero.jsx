@@ -1,18 +1,22 @@
+// src/components/Hero/Hero.jsx
 import React, { useLayoutEffect, useRef, useCallback, useEffect } from "react";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import Particles from "react-particles";
 import { loadSlim } from "tsparticles-slim";
 import { useLanguage } from "../../context/useLanguage";
 import "./Hero.scss";
 
-gsap.registerPlugin(SplitText);
+gsap.registerPlugin(ScrollTrigger, SplitText);
+
+const TOTAL_FRAMES = 140;
 
 const Hero = ({ startAnimation }) => {
   const { t, language } = useLanguage();
 
   const comp = useRef(null);
-  const imageRef = useRef(null);
+  const canvasRef = useRef(null);
   const titleRef = useRef(null);
   const subtitleRef = useRef(null);
 
@@ -59,8 +63,78 @@ const Hero = ({ startAnimation }) => {
     detectRetina: true,
   };
 
-  // 1. ANIMACIÓN INICIAL DE ENTRADA (Corre una única vez tras el Splash)
   useLayoutEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const context = canvas.getContext("2d");
+
+    const images = [];
+    const frameObj = { frame: 0 };
+
+    // 1. Renderizado nítido en el Canvas considerando DPR
+    const render = () => {
+      const img = images[Math.round(frameObj.frame)];
+      if (!img || !img.complete || img.naturalWidth === 0) return;
+
+      const cWidth = canvas.width;
+      const cHeight = canvas.height;
+      if (cWidth === 0 || cHeight === 0) return;
+
+      const imgRatio = img.width / img.height;
+      const canvasRatio = cWidth / cHeight;
+
+      let drawWidth, drawHeight, offsetX, offsetY;
+
+      if (canvasRatio > imgRatio) {
+        drawWidth = cWidth;
+        drawHeight = cWidth / imgRatio;
+        offsetX = 0;
+        offsetY = 0;
+      } else {
+        drawWidth = cHeight * imgRatio;
+        drawHeight = cHeight;
+        offsetX = (cWidth - drawWidth) / 2;
+        offsetY = 0;
+      }
+
+      context.clearRect(0, 0, cWidth, cHeight);
+      context.imageSmoothingEnabled = true;
+      context.imageSmoothingQuality = "high";
+      context.drawImage(img, offsetX, offsetY, drawWidth, drawHeight);
+    };
+
+    // 2. Ajuste de dimensiones con Retina Display (DPR)
+    const updateCanvasSize = () => {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      
+      const w = rect.width || window.innerWidth * 0.5;
+      const h = rect.height || window.innerHeight;
+
+      if (w > 0 && h > 0) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        render();
+      }
+    };
+
+    // 3. Precarga de las imágenes
+    for (let i = 1; i <= TOTAL_FRAMES; i++) {
+      const img = new Image();
+      const num = String(i).padStart(3, "0");
+      img.src = `/frames2/frame_${num}.webp`;
+      if (i === 1) {
+        img.onload = () => {
+          updateCanvasSize();
+          render();
+        };
+      }
+      images.push(img);
+    }
+
+    window.addEventListener("resize", updateCanvasSize);
+
+    // 4. GSAP Context & Timelines
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
 
@@ -72,7 +146,6 @@ const Hero = ({ startAnimation }) => {
         defaults: { ease: "power3.out" },
         onComplete: () => {
           hasAnimatedOnce.current = true;
-          // Limpiamos los tags de SplitText para dejar el DOM limpio
           splitTitle.revert();
           splitSubtitle.revert();
         },
@@ -101,14 +174,9 @@ const Hero = ({ startAnimation }) => {
                 width: isMobile ? "100%" : "50%",
                 duration: 1.8,
                 ease: "power4.out",
+                onUpdate: updateCanvasSize,
               },
               "start+=0.3"
-            )
-            .fromTo(
-              imageRef.current,
-              { scale: 1.3 },
-              { scale: 1, duration: 2, ease: "power2.out" },
-              "<"
             )
             .from(
               splitTitle.chars,
@@ -140,24 +208,48 @@ const Hero = ({ startAnimation }) => {
             );
         }
       );
+
+      // --- TIMELINE CON ESPERA / PAUSA FINAL ---
+      const heroScrollTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: comp.current,
+          start: "top top",
+          end: "+=2200", // Aumentamos el recorrido total de scroll para que dé respiro
+          pin: true,     // Hero clavado
+          scrub: 0.6,    // Sensación suave y orgánica
+          anticipatePin: 1,
+        },
+      });
+
+      // 1. Animamos los frames del 0 al 97 en el primer 70% del scroll
+      heroScrollTl.to(frameObj, {
+        frame: TOTAL_FRAMES - 1,
+        snap: "frame",
+        ease: "none",
+        duration: 7, // 7 unidades de tiempo
+        onUpdate: render,
+      });
+
+      // 2. Tiempo de descanso con mirada al frente (el último 30% del scroll)
+      // No hace nada visualmente: te quedas clavada mirando al usuario mientras sigue bajando
+      heroScrollTl.to({}, { duration: 3 });
+
     }, comp);
 
-    return () => ctx.revert();
-  }, []); // Se ejecuta solo al montar el componente
+    return () => {
+      ctx.revert();
+      window.removeEventListener("resize", updateCanvasSize);
+    };
+  }, []);
 
-  // 2. DISPARAR LA ANIMACIÓN CUANDO TERMINA EL SPLASH
   useEffect(() => {
     if (startAnimation && introTimeline.current && !hasAnimatedOnce.current) {
       introTimeline.current.play();
     }
   }, [startAnimation]);
 
-  // 3. TRANSICIÓN SUAVE DEL SUBTÍTULO AL CAMBIAR DE IDIOMA (Efecto Awwwards sutil)
   useEffect(() => {
-    // Si todavía no corrió la intro inicial, no hacemos nada
     if (!hasAnimatedOnce.current) return;
-
-    // Transición rápida y elegante para actualizar el texto
     gsap.fromTo(
       subtitleRef.current,
       { opacity: 0, y: 6, filter: "blur(4px)" },
@@ -175,17 +267,7 @@ const Hero = ({ startAnimation }) => {
       />
 
       <div className="hero-image-container">
-        <picture>
-          <source
-            media="(max-width: 768px)"
-            srcSet="/images/hero-portrait-responsive.png"
-          />
-          <img
-            ref={imageRef}
-            src="/images/hero-portrait.png"
-            alt={t.hero.altPortrait}
-          />
-        </picture>
+        <canvas ref={canvasRef} className="hero-canvas" />
       </div>
 
       <div className="hero-content">
