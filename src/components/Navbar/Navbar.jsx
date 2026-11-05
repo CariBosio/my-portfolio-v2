@@ -1,3 +1,4 @@
+// src/components/Navbar/Navbar.jsx
 import React, { useLayoutEffect, useRef, useState, useEffect } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -15,9 +16,7 @@ const Navbar = ({ startAnimation, lenis }) => {
   const burgerRef = useRef(null);
   const menuRef = useRef(null);
 
-  // Ref para guardar la Línea de Tiempo del Menú
   const menuTl = useRef(null);
-
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const line1Ref = useRef(null);
   const line2Ref = useRef(null);
@@ -33,17 +32,50 @@ const Navbar = ({ startAnimation, lenis }) => {
   }, [startAnimation]);
 
   const scrollToSection = (id) => {
-    setIsMenuOpen(false); // Esto disparará el .reverse() automáticamente
+    setIsMenuOpen(false);
 
-    if (lenis) {
-      lenis.scrollTo(`#${id}`, {
-        offset: 0,
-        duration: 1.5,
-        lock: true,
+    const targetElement = document.getElementById(id);
+    if (!targetElement) return;
+
+    if (!lenis) {
+      targetElement.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+
+    // Si navegamos hacia Contacto o saltamos de Contacto al Inicio/Bio atravesando el pinning de Proyectos:
+    const currentScroll = lenis.scroll;
+    const targetScroll = lenis.dimensions.scrollHeight * (targetElement.offsetTop / document.body.scrollHeight);
+    const crossesProjects = id === "contact" || (currentScroll > 1000 && (id === "home" || id === "about"));
+
+    if (crossesProjects) {
+      const mainContent = document.querySelector(".main-content");
+
+      // 1. Desvanecimiento elegante de la pantalla
+      gsap.to(mainContent, {
+        opacity: 0,
+        duration: 0.3,
+        ease: "power2.inOut",
+        onComplete: () => {
+          // 2. Salto invisible instantáneo con las cards en reposo
+          lenis.scrollTo(targetElement, { immediate: true });
+          ScrollTrigger.refresh();
+
+          // 3. Reaparición suave ya en la sección de destino
+          gsap.to(mainContent, {
+            opacity: 1,
+            duration: 0.4,
+            ease: "power2.out",
+            delay: 0.05,
+          });
+        },
       });
     } else {
-      const element = document.getElementById(id);
-      if (element) element.scrollIntoView({ behavior: "smooth" });
+      // 4. Si es entre secciones contiguas sin scrubbing largo, scroll suave estándar
+      lenis.scrollTo(targetElement, {
+        offset: 0,
+        duration: 1.3,
+        lock: true,
+      });
     }
   };
 
@@ -51,19 +83,16 @@ const Navbar = ({ startAnimation, lenis }) => {
     setIsMenuOpen(!isMenuOpen);
   };
 
-  // --- 1. CONFIGURACIÓN MAESTRA DEL MENÚ (SE CREA UNA VEZ) ---
+  // --- CONFIGURACIÓN DEL MENÚ OVERLAY ---
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
       menuTl.current = gsap
         .timeline({ paused: true })
-        // A. Fondo Negro (Overlay)
         .to(menuRef.current, {
           autoAlpha: 1,
           duration: 0.6,
           ease: "power3.inOut",
         })
-
-        // B. Transformación Hamburguesa -> X
         .to(
           line1Ref.current,
           { rotation: 45, y: 6, duration: 0.4, ease: "back.out(1.7)" },
@@ -80,8 +109,6 @@ const Navbar = ({ startAnimation, lenis }) => {
           },
           0,
         )
-
-        // C. Los Links aparecen (Stagger)
         .fromTo(
           ".menu-link-item",
           { y: 50, opacity: 0 },
@@ -93,7 +120,6 @@ const Navbar = ({ startAnimation, lenis }) => {
     return () => ctx.revert();
   }, []);
 
-  // --- 2. CONTROLADOR: ABRIR / CERRAR ---
   useEffect(() => {
     if (menuTl.current) {
       if (isMenuOpen) {
@@ -104,7 +130,7 @@ const Navbar = ({ startAnimation, lenis }) => {
     }
   }, [isMenuOpen]);
 
-  // --- 3. ANIMACIÓN RESPONSIVA (LINKS vs BURGER) ---
+  // --- RESPONSIVE GSAP MATCHMEDIA ---
   useLayoutEffect(() => {
     const mm = gsap.matchMedia();
 
@@ -186,7 +212,6 @@ const Navbar = ({ startAnimation, lenis }) => {
             </li>
           </ul>
 
-          {/* Botón Hamburguesa */}
           <div className="hamburger-btn" ref={burgerRef} onClick={toggleMenu}>
             <div className="line line-1" ref={line1Ref}></div>
             <div className="line line-2" ref={line2Ref}></div>
@@ -194,7 +219,6 @@ const Navbar = ({ startAnimation, lenis }) => {
         </div>
       </nav>
 
-      {/* Menú Overlay */}
       <div className="menu-overlay" ref={menuRef}>
         <div className="menu-content">
           <ul>
