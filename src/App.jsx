@@ -15,17 +15,16 @@ import "./App.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
+// Evita que el navegador restaure el scroll previo antes de montar React
+if (typeof window !== "undefined" && "scrollRestoration" in window.history) {
+  window.history.scrollRestoration = "manual";
+}
+
 function App() {
   const [introFinished, setIntroFinished] = useState(false);
   const [lenis, setLenis] = useState(null);
 
-
-// 1. DESACTIVAR LA RESTAURACIÓN AUTOMÁTICA DEL NAVEGADOR Y FORZAR INICIO EN 0
   useLayoutEffect(() => {
-    if ("scrollRestoration" in window.history) {
-      window.history.scrollRestoration = "manual";
-    }
-
     window.scrollTo(0, 0);
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
@@ -43,7 +42,6 @@ function App() {
     });
 
     lenisInstance.scrollTo(0, { immediate: true });
-
     lenisInstance.on("scroll", ScrollTrigger.update);
 
     const update = (time) => {
@@ -60,8 +58,6 @@ function App() {
     };
   }, []);
 
-  // --- CONTROL DEL SCROLL ---
-  // 2. BLOQUEO DE SCROLL DURANTE SPLASH Y RESET A CERO AL INICIAR
   useEffect(() => {
     if (!lenis) return;
 

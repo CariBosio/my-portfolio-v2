@@ -126,7 +126,7 @@ const Navbar = ({ startAnimation, lenis }) => {
     }
   }, [isMenuOpen]);
 
-  // --- RESPONSIVE GSAP MATCHMEDIA ---
+  // --- RESPONSIVE GSAP MATCHMEDIA (SINCRONIZADO CON startAnimation) ---
   useLayoutEffect(() => {
     const mm = gsap.matchMedia();
 
@@ -147,6 +147,7 @@ const Navbar = ({ startAnimation, lenis }) => {
             pointerEvents: "auto",
           });
         } else {
+          // Estado inicial garantizado en 0px (links visibles, hamburguesa oculta)
           gsap.set(linksRef.current, { autoAlpha: 1, display: "flex", x: 0 });
           gsap.set(burgerRef.current, {
             autoAlpha: 0,
@@ -155,12 +156,16 @@ const Navbar = ({ startAnimation, lenis }) => {
             pointerEvents: "none",
           });
 
+          // Esperamos a que termine el SplashScreen y el scroll esté en 0 real
+          if (!startAnimation) return;
+
           const tl = gsap.timeline({
             scrollTrigger: {
               trigger: "body",
               start: "50px top",
               end: "300px top",
               scrub: 1,
+              invalidateOnRefresh: true,
               onLeaveBack: () => setIsMenuOpen(false),
             },
           });
@@ -183,12 +188,14 @@ const Navbar = ({ startAnimation, lenis }) => {
             },
             ">",
           );
+
+          tl.progress(0);
         }
       },
     );
 
     return () => mm.revert();
-  }, []);
+  }, [startAnimation]);
 
   return (
     <>
@@ -248,7 +255,6 @@ const Navbar = ({ startAnimation, lenis }) => {
             </li>
           </ul>
 
-          {/* Selector de idioma en el overlay (esencial en mobile y tras hacer scroll) */}
           <div className="menu-link-item menu-lang-wrapper">
             <LanguageToggle />
           </div>
