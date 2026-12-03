@@ -45,7 +45,7 @@ export const translations = {
       row2: "CÓDIGO LIMPIO — DISEÑO DE INTERACCIÓN — GSAP — UI/UX — ",
     },
 
-   projects: {
+    projects: {
       sectionTitle: "Proyectos Destacados",
       viewLive: "Visitar",
       viewCode: "Código",
@@ -83,7 +83,7 @@ export const translations = {
     resumeDossier: {
       header: {
         eyebrow: "DOSSIER EJECUTIVO // 2026",
-        role: "Frontend Engineer | React & TypeScript Specialist & AI-Driven Developer",
+        role: "Frontend Engineer | React & TypeScript Specialist, UX/UI Strategist & AI-Driven Developer",
         downloadPdf: "Descargar PDF",
         close: "Cerrar Dossier",
       },
@@ -98,23 +98,51 @@ export const translations = {
         experienceTitle: "Trayectoria Profesional",
       },
       summary:
-        "Ingeniera Frontend especializada en el ecosistema React y TypeScript, integrando Inteligencia Artificial (RAG, LLMs) y animaciones creativas. Mi formación de grado en Psicología aporta una lectura analítica del comportamiento humano para diseñar interfaces escalables, claras y centradas en las personas.",
-      languages: "Español (Nativo) • Inglés (B1 - Lectura técnica y colaboración)",
+        "Ingeniera Frontend especializada en el ecosistema React y TypeScript, integrando Inteligencia Artificial Generativa (RAG, LLMs) y animaciones web de alto rendimiento. Mi formación de grado en Psicología aporta una lectura analítica del comportamiento humano para diseñar interfaces escalables, claras y centradas en las personas.",
+      languages:
+        "Español (Nativo) • Inglés (B1 - Lectura técnica y colaboración)",
       stack: [
         {
           category: "Frontend & Creative Dev",
-          items: ["React 18", "TypeScript", "JavaScript ES6+", "Redux Toolkit", "GSAP", "Lenis", "SCSS / CSS Modules"],
+          items: [
+            "React 18",
+            "TypeScript",
+            "JavaScript ES6+",
+            "Redux Toolkit",
+            "GSAP",
+            "Lenis",
+            "SCSS / CSS Modules",
+          ],
         },
         {
           category: "IA & Arquitectura RAG",
-          items: ["Prompt Engineering", "RAG & LangGraph", "Google Gemini API", "OCI GenAI", "AI-Driven Workflows"],
+          items: [
+            "Prompt Engineering",
+            "RAG & LangGraph",
+            "Google Gemini API",
+            "OCI GenAI",
+            "AI-Driven Workflows",
+          ],
         },
         {
           category: "Backend, UX & Agile",
-          items: ["Node.js", "Express", "PostgreSQL / Prisma", "Figma (Cognitive UX)", "Git / SCRUM"],
+          items: [
+            "Node.js",
+            "Express",
+            "PostgreSQL / Neon",
+            "Prisma",
+            "Figma (Cognitive UX)",
+            "Git / SCRUM",
+          ],
         },
       ],
       education: [
+        {
+          year: "2026",
+          title:
+            "ONE AI for Tech & Finalista Hackathon ONE G10 – LATAM (120 hs)",
+          institution: "Oracle / Alura Latam & No Country",
+        },
         {
           year: "2026",
           title: "OCI Certified AI Foundations Associate",
@@ -125,11 +153,7 @@ export const translations = {
           title: "Google AI Professional Certificate",
           institution: "Google",
         },
-        {
-          year: "2025",
-          title: "ONE AI for Tech & Agentes IA",
-          institution: "Oracle / Alura Latam & BIG school",
-        },
+
         {
           year: "2023",
           title: "Full Stack Web Development (+700 hs)",
@@ -137,7 +161,7 @@ export const translations = {
         },
         {
           year: "2023",
-          title: "Especialización en Diseño UX/UI (208 hs)",
+          title: "Diseño UX/UI (208 hs) & Responsive Web Design (300 hs)",
           institution: "Codo a Codo 4.0 & freeCodeCamp",
         },
         {
@@ -152,8 +176,9 @@ export const translations = {
           company: "Independent R&D — Córdoba, Argentina",
           period: "Ene 2026 – Presente",
           highlights: [
-            "Arquitectura y desarrollo de suites con IA generativa y anclaje RAG estricto (NuevaMente, Mentis AI).",
-            "Integración de pipelines con Google Gemini, LangGraph y persistencia en Oracle Cloud Infrastructure (OCI) y Neon PostgreSQL.",
+            "Arquitectura y desarrollo de suites con IA generativa y anclaje RAG estricto: NuevaMente (proyecto finalista del Hackathon ONE G10 – LATAM) y Mentis AI (asistente clínico contextual).",
+            "Implementación de pipelines con Google Gemini, LangGraph y persistencia en Oracle Cloud Infrastructure (OCI) y Neon PostgreSQL serverless.",
+            "Desarrollo de experiencias editoriales interactivas (World Scroll) con scrollytelling cinemático en GSAP y Lenis y búsqueda semántica por intención.",
           ],
         },
         {
@@ -179,13 +204,14 @@ export const translations = {
           company: "Santex / XAcademy & No Country",
           period: "Feb 2023 – Oct 2023",
           highlights: [
-            "Desarrollo de punta a punta de VolunTime (prototipado en Figma a React) y plataformas e-commerce / e-sports (e/stadium).",
+            "Desarrollo de punta a punta de VolunTime (prototipado en Figma a React) y plataformas e-commerce / e-sports (Custom Sports con Mercado Pago y e/stadium).",
           ],
         },
       ],
       ai: {
         kicker: "// COPILOTO IA · ANCLAJE RAG ESTRICTO",
-        subtitle: "Consultá sobre mi trayectoria, stack técnico o enfoque híbrido Psicología + IA.",
+        subtitle:
+          "Consultá sobre mi trayectoria, stack técnico o enfoque híbrido Psicología + IA.",
         welcomeMessage:
           "Hola, soy el asistente entrenado con el perfil de Carina Bosio. Podés preguntarme sobre su experiencia en React, sus certificaciones en IA (Oracle/Google) o cómo integra la Psicología en el desarrollo frontend.",
         youLabel: "Vos",
@@ -201,9 +227,9 @@ export const translations = {
           psychologyAndCode:
             "Carina es Licenciada en Psicología (UNC) y Frontend Engineer. Aplica principios cognitivos y análisis conductual para reducir la fricción en interfaces, diseñar flujos intuitivos y liderar equipos ágiles con comunicación asertiva.",
           aiAndRag:
-            "En 2026 obtuvo las certificaciones Oracle Cloud (OCI) AI Foundations Associate y Google AI Professional Certificate. Aplicó arquitecturas RAG y agentes en proyectos como NuevaMente (suite B2B de autoría pedagógica con LangGraph y OCI) y Mentis AI (asistente clínico contextual).",
+            "En 2026 obtuvo las certificaciones Oracle Cloud (OCI) AI Foundations Associate y Google AI Professional Certificate, y fue finalista del Hackathon ONE G10 – LATAM (Oracle / Alura / No Country). Aplicó arquitecturas RAG y agentes en NuevaMente (suite B2B con LangGraph y OCI), Mentis AI y World Scroll (con Google Gemini y Neon PostgreSQL).",
           techStack:
-            "Su núcleo técnico es React 18, TypeScript, JavaScript (ES6+), Redux Toolkit y animaciones de alto rendimiento con GSAP y Lenis. En backend e integración trabaja con Node.js, Express, APIs REST, PostgreSQL y Prisma.",
+            "Su núcleo técnico es React 18, TypeScript, JavaScript (ES6+), Redux Toolkit y animaciones de alto rendimiento con GSAP y Lenis. En backend e integración trabaja con Node.js, Express, APIs REST, PostgreSQL / Neon y Prisma.",
           experience:
             "Lideró desarrollos frontend durante más de 2 años y medio en Aptugo (2023–2025) creando sistemas de componentes escalables y haciendo code reviews. Además coordinó células Scrum en No Country (QualityTrack) y desarrolla soluciones IA independientes.",
           availability:
@@ -248,7 +274,7 @@ export const translations = {
       row1: "CREATIVE DEVELOPMENT — PSYCHOLOGY — REACT — ",
       row2: "CLEAN CODE — INTERACTION DESIGN — GSAP — UI/UX — ",
     },
-   projects: {
+    projects: {
       sectionTitle: "Selected Works",
       viewLive: "Live Demo",
       viewCode: "Code",
@@ -283,10 +309,10 @@ export const translations = {
         resume: "Resume",
       },
     },
-resumeDossier: {
+    resumeDossier: {
       header: {
         eyebrow: "EXECUTIVE DOSSIER // 2026",
-        role: "Frontend Engineer | React & TypeScript Specialist & AI-Driven Developer",
+        role: "Frontend Engineer | React & TypeScript Specialist, UX/UI Strategist & AI-Driven Developer",
         downloadPdf: "Download PDF",
         close: "Close Dossier",
       },
@@ -301,23 +327,51 @@ resumeDossier: {
         experienceTitle: "Work Experience",
       },
       summary:
-        "Frontend Engineer specialized in the React and TypeScript ecosystem, integrating Generative AI (RAG, LLMs) and creative motion. A Bachelor's degree in Psychology brings an analytical lens to human behavior, translating complex business logic into scalable, human-centered interfaces.",
-      languages: "Spanish (Native) • English (B1 - Technical reading & collaboration)",
+        "Frontend Engineer specialized in the React and TypeScript ecosystem, integrating Generative AI (RAG, LLMs) and high-performance web animations. A Bachelor's degree in Psychology brings an analytical lens to human behavior, translating complex business logic into scalable, human-centered interfaces.",
+      languages:
+        "Spanish (Native) • English (B1 - Technical reading & collaboration)",
       stack: [
         {
           category: "Frontend & Creative Dev",
-          items: ["React 18", "TypeScript", "JavaScript ES6+", "Redux Toolkit", "GSAP", "Lenis", "SCSS / CSS Modules"],
+          items: [
+            "React 18",
+            "TypeScript",
+            "JavaScript ES6+",
+            "Redux Toolkit",
+            "GSAP",
+            "Lenis",
+            "SCSS / CSS Modules",
+          ],
         },
         {
           category: "AI & RAG Architecture",
-          items: ["Prompt Engineering", "RAG & LangGraph", "Google Gemini API", "OCI GenAI", "AI-Driven Workflows"],
+          items: [
+            "Prompt Engineering",
+            "RAG & LangGraph",
+            "Google Gemini API",
+            "OCI GenAI",
+            "AI-Driven Workflows",
+          ],
         },
         {
           category: "Backend, UX & Agile",
-          items: ["Node.js", "Express", "PostgreSQL / Prisma", "Figma (Cognitive UX)", "Git / SCRUM"],
+          items: [
+            "Node.js",
+            "Express",
+            "PostgreSQL / Neon",
+            "Prisma",
+            "Figma (Cognitive UX)",
+            "Git / SCRUM",
+          ],
         },
       ],
       education: [
+        {
+          year: "2026",
+          title:
+            "ONE AI for Tech & Hackathon ONE G10 – LATAM Finalist (120 hrs)",
+          institution: "Oracle / Alura Latam & No Country",
+        },
         {
           year: "2026",
           title: "OCI Certified AI Foundations Associate",
@@ -329,18 +383,13 @@ resumeDossier: {
           institution: "Google",
         },
         {
-          year: "2025",
-          title: "ONE AI for Tech & AI Agents",
-          institution: "Oracle / Alura Latam & BIG school",
-        },
-        {
           year: "2023",
           title: "Full Stack Web Development (700+ hrs)",
           institution: "Henry Bootcamp",
         },
         {
           year: "2023",
-          title: "UX/UI Design Specialization (208 hrs)",
+          title: "UX/UI Design (208 hrs) & Responsive Web Design (300 hrs)",
           institution: "Codo a Codo 4.0 & freeCodeCamp",
         },
         {
@@ -355,8 +404,9 @@ resumeDossier: {
           company: "Independent R&D — Córdoba, Argentina",
           period: "Jan 2026 – Present",
           highlights: [
-            "Architected generative AI web suites with strict RAG grounding (NuevaMente, Mentis AI).",
-            "Integrated Google Gemini, LangGraph pipelines, and persistence on Oracle Cloud Infrastructure (OCI) and Neon PostgreSQL.",
+            "Architected generative AI web suites with strict RAG grounding: NuevaMente (Hackathon ONE G10 – LATAM finalist project) and Mentis AI (contextual clinical assistant).",
+            "Integrated Google Gemini, LangGraph pipelines, and persistence on Oracle Cloud Infrastructure (OCI) and serverless Neon PostgreSQL.",
+            "Built interactive editorial experiences (World Scroll) featuring cinematic GSAP and Lenis scrollytelling and intent-based semantic search.",
           ],
         },
         {
@@ -382,13 +432,14 @@ resumeDossier: {
           company: "Santex / XAcademy & No Country",
           period: "Feb 2023 – Oct 2023",
           highlights: [
-            "Delivered end-to-end frontend development for VolunTime (Figma to React) and e-commerce / e-sports platforms (e/stadium).",
+            "Delivered end-to-end frontend development for VolunTime (Figma to React) and e-commerce / e-sports platforms (Custom Sports with Mercado Pago & e/stadium).",
           ],
         },
       ],
       ai: {
         kicker: "// STRICT RAG GROUNDED COPILOT",
-        subtitle: "Ask about my career path, technical stack, or hybrid Psychology + AI approach.",
+        subtitle:
+          "Ask about my career path, technical stack, or hybrid Psychology + AI approach.",
         welcomeMessage:
           "Hi! I'm an assistant grounded in Carina Bosio's profile. Ask me about her React architecture experience, Oracle/Google AI certifications, or how she blends Psychology into frontend engineering.",
         youLabel: "You",
@@ -404,9 +455,9 @@ resumeDossier: {
           psychologyAndCode:
             "Carina holds a Bachelor's degree in Psychology (UNC) alongside her Frontend Engineering career. She applies cognitive principles and behavioral analysis to minimize UI friction, craft intuitive user journeys, and lead agile teams effectively.",
           aiAndRag:
-            "In 2026, she earned both the Oracle Cloud (OCI) AI Foundations Associate certification and the Google AI Professional Certificate. She has built RAG and agentic workflows in projects like NuevaMente (B2B pedagogical authoring suite with LangGraph & OCI) and Mentis AI (clinical RAG assistant).",
+            "In 2026, she earned both the Oracle Cloud (OCI) AI Foundations Associate certification and the Google AI Professional Certificate, and was a finalist at Hackathon ONE G10 – LATAM (Oracle / Alura / No Country). She built RAG and agentic workflows in NuevaMente (B2B suite with LangGraph & OCI), Mentis AI, and World Scroll (Google Gemini & Neon PostgreSQL).",
           techStack:
-            "Her core stack centers on React 18, TypeScript, JavaScript (ES6+), Redux Toolkit, and 60fps creative motion with GSAP and Lenis. On the backend and integration side, she works with Node.js, Express, REST APIs, PostgreSQL, and Prisma.",
+            "Her core stack centers on React 18, TypeScript, JavaScript (ES6+), Redux Toolkit, and 60fps creative motion with GSAP and Lenis. On the backend and integration side, she works with Node.js, Express, REST APIs, PostgreSQL / Neon, and Prisma.",
           experience:
             "She led frontend development for over 2.5 years at Aptugo (2023–2025), building scalable component systems and leading code reviews. She also coordinated Scrum teams at No Country (QualityTrack) and builds independent AI-driven products.",
           availability:

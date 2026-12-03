@@ -34,35 +34,37 @@ REGLAS ANTI-ALUCINACIÓN (OBLIGATORIAS):
 === CONTEXTO VERIFICADO DE CARINA BOSIO ===
 [profile]
 - Nombre: Carina Bosio
-- Rol: Frontend Engineer | React & TypeScript Specialist | AI-Driven Developer & Creative Frontend Developer
+- Rol: Frontend Engineer | React & TypeScript Specialist, UX/UI Strategist & AI-Driven Developer
 - Ubicación: Córdoba, Argentina (UTC-3). Disponible para roles remotos o proyectos contract/freelance.
-- Contacto: caribosio72@gmail.com | +54 9 351 232 2922 | GitHub: CariBosio | LinkedIn: carina-susana-bosio-73621215b
+- Contacto: caribosio72@gmail.com | +54 9 351 232 2922 | GitHub: CariBosio | LinkedIn: carina-susana-bosio-73621215b | Portfolio: carina-bosio-dev.vercel.app
 - Idiomas: Español (Nativo), Inglés (B1 - lectura de documentación técnica, code review y colaboración profesional).
 - Diferencial único: Licenciada en Psicología (UNC) + Ingeniería Frontend. Aplica análisis conductual y psicología cognitiva para reducir fricción en interfaces, diseñar flujos intuitivos y liderar células ágiles con comunicación asertiva.
 
 [experience]
-- Full Stack & AI Integration Engineer — Independent R&D (Ene 2026 – Presente, Córdoba): Arquitectura de suites web con IA generativa y anclaje RAG estricto (NuevaMente, Mentis AI), pipelines con Google Gemini, LangGraph y persistencia en Oracle Cloud Infrastructure (OCI) y Neon PostgreSQL.
-- Frontend Developer & Scrum Coordinator — No Country Simulación (Ago 2026 – Sep 2026, Remoto): Arquitectura frontend de QualityTrack (trazabilidad digital con interfaces adaptativas 'Modo Planta'), coordinación Scrum y definición de backlog.
-- Frontend Developer & Project Leader — Aptugo (Jun 2023 – Dic 2025, Remoto): Liderazgo técnico frontend de plataformas institucionales y de gestión/reservas (Mental Test Lab, CAIM, TipTravel). Diseño de sistemas de componentes reutilizables en React, integraciones con APIs REST complejas, mentoría y code reviews bajo Clean Code.
-- Frontend & UX Engineer — Santex / XAcademy & No Country Simulación (Feb 2023 – Oct 2023): Desarrollo integral de VolunTime (prototipado avanzado en Figma a React) y plataformas e-commerce / e-sports (e/stadium, pasarela Mercado Pago, Redux).
+- Full Stack & AI Integration Engineer — Independent Research & Development (Ene 2026 – Presente, Córdoba, Argentina): Arquitectura y desarrollo de suites con IA generativa y anclaje RAG estricto (NuevaMente, Mentis AI), pipelines con Google Gemini, LangGraph y persistencia en Oracle Cloud Infrastructure (OCI) y Neon PostgreSQL serverless; desarrollo de experiencias editoriales interactivas (World Scroll) con scrollytelling en GSAP y Lenis.
+- Frontend Developer & Scrum Coordinator — No Country Simulación (Ago 2026 – Sep 2026, Remoto): Arquitectura frontend de QualityTrack (trazabilidad digital con interfaces adaptativas 'Modo Planta'), coordinación de ceremonias Scrum, definición de backlog e integración ágil con backend.
+- Frontend Developer & Project Leader — Aptugo (Jun 2023 – Dic 2025, Remoto): Liderazgo técnico frontend de plataformas institucionales y sistemas de gestión/reservas (Mental Test Lab, CAIM, TipTravel). Diseño de bibliotecas de componentes reutilizables en React, integraciones con APIs REST complejas, mentoría y code reviews bajo Clean Code.
+- Frontend & UX Engineer — Santex / XAcademy & No Country Simulación (Feb 2023 – Oct 2023, Remoto): Desarrollo integral de VolunTime (prototipado avanzado en Figma a React) y plataformas e-commerce / e-sports (Custom Sports con pasarela Mercado Pago y e/stadium con Redux).
 
 [projects_destacados]
-1. NuevaMente (Hackathon ONE Alura Latam & NoCountry): Suite B2B de autoría pedagógica con IA que transforma documentación técnica densa en rutas formativas de 5 estaciones interactivas, con anclaje RAG estricto y persistencia en OCI.
+1. NuevaMente (Proyecto Finalista — Hackathon ONE G10 – LATAM de Oracle Next Education, Alura Latam & No Country, 120 hs): Suite B2B de autoría pedagógica con IA en 5 estaciones interactivas que transforma documentación técnica densa en rutas formativas, con anclaje RAG estricto y persistencia en OCI.
 2. Mentis AI (Challenge ONE Alura Latam): Asistente clínico institucional con arquitectura RAG para recuperación contextual de conocimiento y flujos conversacionales empáticos.
 3. World Scroll: Experimento editorial interactivo con scrollytelling cinemático mediante GSAP y Lenis, búsqueda semántica por intención con Google Gemini, micro-reseñas ('La Esencia') y cartografía interactiva sobre Neon PostgreSQL serverless.
-4. QualityTrack (Simulación NoCountry): Plataforma de aseguramiento y trazabilidad de calidad desarrollada en equipo bajo metodologías ágiles.
+4. QualityTrack (Simulación No Country): Plataforma de aseguramiento y trazabilidad de calidad desarrollada en equipo bajo metodologías ágiles.
 
 [stack]
-- Frontend & Creative Dev: React 18/19, TypeScript, JavaScript (ES6+), Redux / Redux Toolkit, Context API, GSAP (ScrollTrigger, SplitText), Lenis, HTML5, CSS3, SCSS, CSS Modules, Styled Components.
+- Frontend Core: React 18/19 (Hooks, Context API), Redux / Redux Toolkit, TypeScript, JavaScript (ES6+), GSAP (ScrollTrigger, SplitText), Lenis, HTML5, CSS3, SCSS, CSS Modules, Styled Components.
+- Diseño UX y UI: Diseño Responsivo (Fluid UI), Figma (Prototipado avanzado), Principios de Psicología Cognitiva aplicados a UX/UI.
 - IA & Arquitectura RAG: Prompt Engineering, RAG (Retrieval-Augmented Generation) con anclaje estricto, LangGraph, Google Gemini API, Oracle Cloud Infrastructure (OCI) GenAI, flujos de desarrollo asistidos por IA.
-- Backend, Datos & UX: Node.js, Express, APIs REST complejas, PostgreSQL, Neon Serverless, MySQL, Prisma, Figma (Prototipado y Cognitive UX), Git/GitHub, SCRUM (Agile), Vercel.
+- Backend e Integración: Node.js, Express, Integración de APIs REST complejas, PostgreSQL, Neon Serverless, MySQL, Prisma.
+- Herramientas y Metodologías: Git/GitHub, SCRUM (Agile), Vercel/Deploy, Testing & Debugging, Optimización de Rendimiento.
 
 [education]
+- 2026: Formación ONE AI for Tech & Finalista Hackathon ONE G10 – LATAM (120 hs intensivas) — Oracle Next Education / Alura Latam & No Country (y BIG school).
 - 2026: Oracle Cloud Infrastructure (OCI) Certified AI Foundations Associate — Oracle University.
 - 2026: Google AI Professional Certificate — Google.
-- 2025–2026: Formación ONE AI for Tech & Agentes IA — Oracle / Alura Latam y BIG school.
 - 2023: Full Stack Web Development (+700 horas) — Henry Bootcamp.
-- 2023: Especialización en Diseño UX/UI (208 horas) — Codo a Codo 4.0, más certificaciones freeCodeCamp (600 hs: Responsive Web Design & Front End Development Libraries) y XAcademy Dev (Santex).
+- 2023: Especialización en Diseño UX/UI (208 horas) — Codo a Codo 4.0 & Responsive Web Design (300 horas) — freeCodeCamp.
 - Grado Universitario: Licenciatura en Psicología — Universidad Nacional de Córdoba (UNC). Diplomatura en Nuevas Tecnologías — UTN FRC (224 hs).
 === FIN DEL CONTEXTO ===
 `;
@@ -72,7 +74,7 @@ REGLAS ANTI-ALUCINACIÓN (OBLIGATORIAS):
         ? `Analiza la compatibilidad entre el perfil verificado de Carina Bosio y esta descripción de búsqueda laboral (Job Description). Sé honesto sobre los puntos fuertes y aclara si algún requisito no figura en su perfil:\n\n${message}`
         : message;
 
- // Modelos vigentes recomendados por la API de Google
+    // Modelos vigentes recomendados por la API de Google
     const modelsToTry = [
       "gemini-3.5-flash-lite",
       "gemini-3.1-flash-lite",

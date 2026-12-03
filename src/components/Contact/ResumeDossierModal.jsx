@@ -206,7 +206,7 @@ useEffect(() => {
     }
   };
 
-  // Motor local determinístico (0ms para pills y fallback resiliente)
+// Motor local determinístico (0ms para pills y fallback resiliente)
   const generateLocalReply = (queryText, isMatchMode = false) => {
     const q = queryText.toLowerCase();
     const kb = dossier.ai.knowledgeBase;
@@ -214,31 +214,54 @@ useEffect(() => {
     if (isMatchMode) {
       const matchedSkills = [];
       if (q.includes("react")) matchedSkills.push("React 18/19");
-      if (q.includes("typescript") || q.includes("ts")) matchedSkills.push("TypeScript");
-      if (q.includes("ia") || q.includes("ai") || q.includes("llm") || q.includes("rag")) {
-        matchedSkills.push("RAG & Gemini AI (Certificada Oracle & Google 2026)");
+      if (q.includes("typescript") || q.includes("ts")) {
+        matchedSkills.push("TypeScript");
+      }
+      if (
+        q.includes("ia") ||
+        q.includes("ai") ||
+        q.includes("llm") ||
+        q.includes("rag") ||
+        q.includes("langgraph") ||
+        q.includes("gemini") ||
+        q.includes("oci")
+      ) {
+        matchedSkills.push(
+          "RAG, LangGraph & Gemini AI (Certificada Oracle & Google 2026)"
+        );
       }
       if (q.includes("ux") || q.includes("ui") || q.includes("figma")) {
         matchedSkills.push("Cognitive UX & Figma");
       }
-      if (q.includes("gsap") || q.includes("anim") || q.includes("creative")) {
+      if (
+        q.includes("gsap") ||
+        q.includes("lenis") ||
+        q.includes("anim") ||
+        q.includes("creative")
+      ) {
         matchedSkills.push("Creative Motion (GSAP / Lenis)");
       }
-      if (q.includes("node") || q.includes("api") || q.includes("full")) {
-        matchedSkills.push("Node.js / REST APIs / PostgreSQL");
+      if (
+        q.includes("node") ||
+        q.includes("api") ||
+        q.includes("full") ||
+        q.includes("postgres") ||
+        q.includes("neon")
+      ) {
+        matchedSkills.push("Node.js / REST APIs / PostgreSQL & Neon");
       }
 
       const score = Math.min(96, Math.max(74, 72 + matchedSkills.length * 6));
       const skillsText =
         matchedSkills.length > 0
           ? matchedSkills.join(", ")
-          : "React, TypeScript, integración de IA (RAG) y liderazgo frontend";
+          : "React, TypeScript, integración de IA (RAG / LangGraph) y liderazgo frontend";
 
       return {
         reply:
           language === "es"
-            ? `Afinidad detectada con el perfil de Carina: se alinea directamente en ${skillsText}. Su experiencia liderando arquitectura frontend en Aptugo (+2.5 años) y su formación en Psicología aportan autonomía técnica y foco en experiencia de usuario.`
-            : `Detected alignment with Carina's profile: strong match in ${skillsText}. Her 2.5+ years leading frontend architecture at Aptugo combined with her Psychology degree bring technical ownership and user-centric execution.`,
+            ? `Afinidad detectada con el perfil de Carina: se alinea directamente en ${skillsText}. Su experiencia liderando arquitectura frontend en Aptugo (+2.5 años), su reconocimiento como finalista en el Hackathon ONE G10 – LATAM y su formación en Psicología aportan autonomía técnica y foco en experiencia de usuario.`
+            : `Detected alignment with Carina's profile: strong match in ${skillsText}. Her 2.5+ years leading frontend architecture at Aptugo, Hackathon ONE G10 – LATAM finalist recognition, and Psychology degree bring technical ownership and user-centric execution.`,
         sources: ["experience", "stack"],
         matchScore: score,
       };
@@ -257,10 +280,15 @@ useEffect(() => {
       q.includes("ia") ||
       q.includes("ai") ||
       q.includes("rag") ||
+      q.includes("langgraph") ||
       q.includes("mentis") ||
       q.includes("nuevamente") ||
+      q.includes("world") ||
+      q.includes("hackathon") ||
+      q.includes("finalist") ||
       q.includes("certific") ||
       q.includes("oracle") ||
+      q.includes("oci") ||
       q.includes("google")
     ) {
       return { reply: kb.aiAndRag, sources: ["experience", "education"] };
@@ -271,7 +299,9 @@ useEffect(() => {
       q.includes("tecnolog") ||
       q.includes("tech") ||
       q.includes("frontend") ||
-      q.includes("gsap")
+      q.includes("gsap") ||
+      q.includes("lenis") ||
+      q.includes("neon")
     ) {
       return { reply: kb.techStack, sources: ["stack"] };
     }
@@ -279,6 +309,8 @@ useEffect(() => {
       q.includes("experien") ||
       q.includes("aptugo") ||
       q.includes("nocountry") ||
+      q.includes("no country") ||
+      q.includes("quality") ||
       q.includes("lider") ||
       q.includes("lead") ||
       q.includes("trabajo")
@@ -446,7 +478,7 @@ useEffect(() => {
 
           <a
             href={pdfUrl}
-            download="Carina Bosio - CV - 2026.pdf"
+            download="CARINA BOSIO - CV - 2026.pdf"
             className="ed-download-btn"
           >
             <span>{dossier.header.downloadPdf}</span>
