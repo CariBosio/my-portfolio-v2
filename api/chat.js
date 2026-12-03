@@ -72,11 +72,11 @@ REGLAS ANTI-ALUCINACIÓN (OBLIGATORIAS):
         ? `Analiza la compatibilidad entre el perfil verificado de Carina Bosio y esta descripción de búsqueda laboral (Job Description). Sé honesto sobre los puntos fuertes y aclara si algún requisito no figura en su perfil:\n\n${message}`
         : message;
 
-    // Misma estrategia resiliente de word-animation-scroll
+ // Modelos vigentes recomendados por la API de Google
     const modelsToTry = [
+      "gemini-3.5-flash-lite",
       "gemini-3.1-flash-lite",
-      "gemini-2.0-flash",
-      "gemini-2.5-flash",
+      "gemini-2.5-flash-lite",
     ];
 
     let rawAiText = null;
