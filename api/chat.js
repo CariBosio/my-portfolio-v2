@@ -5,9 +5,10 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
+  // Acepta tanto GEMINI_API_KEY como GOOGLE_GENAI_API_KEY
+  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_GENAI_API_KEY;
   if (!apiKey) {
-    return res.status(503).json({ error: "GEMINI_API_KEY not configured" });
+    return res.status(503).json({ error: "API key not configured" });
   }
 
   try {
@@ -23,16 +24,12 @@ Tu única función es responder preguntas de recruiters, Tech Leads o clientes s
 
 REGLAS ANTI-ALUCINACIÓN (OBLIGATORIAS):
 1. NUNCA inventes tecnologías, empresas, años, títulos, idiomas ni métricas que no estén explícitamente en este contexto.
-2. Si te preguntan por una tecnología, experiencia o dato que NO figura en el contexto (ej. Rust, Java, Ruby, pretensión salarial, disponibilidad horaria específica fuera de UTC-3), responde con honestidad y calidez que ese dato no figura en su dossier público e invita a contactarla directamente vía Email (caribosio72@gmail.com) o LinkedIn.
+2. Si te preguntan por una tecnología, herramienta o dato que NO figura en el contexto (ej. Kubernetes, Rust, Swift, Java, Ruby, pretensión salarial, disponibilidad horaria fuera de UTC-3), dilo de frente y con total honestidad: aclara explícitamente que Carina no tiene experiencia listada en esas tecnologías o que ese dato no figura en su dossier público, menciona brevemente cuál es su stack real (React, TypeScript, IA/RAG, Node.js/PostgreSQL) e invita a contactarla directamente vía Email (caribosio72@gmail.com) o LinkedIn.
 3. Responde siempre en el idioma solicitado: "${language === "es" ? "Español" : "English"}".
 4. Mantén un tono profesional, editorial, empático, claro y conciso (máximo 3-4 oraciones en modo chat, o 4 viñetas breves en modo match).
-5. Devuelve SIEMPRE un JSON válido con este esquema exacto:
-{
-  "reply": "Tu respuesta aquí",
-  "sources": ["profile" | "experience" | "stack" | "education"],
-  "matchScore": null
-}
-(Nota: "sources" debe incluir entre 1 y 2 IDs de las secciones del dossier que respaldan tu respuesta: "profile", "experience", "stack", "education". Si mode === "match", incluye en "matchScore" un número entero de 0 a 100 estimando la afinidad real con los requisitos verificados).
+5. Devuelve ÚNICAMENTE un JSON válido (sin bloques markdown \`\`\`json) con esta estructura exacta:
+{"reply": "tu respuesta", "sources": ["profile"], "matchScore": null}
+(Donde "sources" contiene 1 o 2 valores de: "profile", "experience", "stack", "education". Si mode === "match", "matchScore" es un entero del 0 al 100).
 
 === CONTEXTO VERIFICADO DE CARINA BOSIO ===
 [profile]
@@ -72,51 +69,85 @@ REGLAS ANTI-ALUCINACIÓN (OBLIGATORIAS):
 
     const userPrompt =
       mode === "match"
-        ? `Analiza la compatibilidad entre el perfil verificado de Carina Bosio y esta descripción de búsqueda laboral (Job Description). Sé honesto sobre los puntos fuertes y si algún requisito no figura en su perfil:\n\n${message}`
+        ? `Analiza la compatibilidad entre el perfil verificado de Carina Bosio y esta descripción de búsqueda laboral (Job Description). Sé honesto sobre los puntos fuertes y aclara si algún requisito no figura en su perfil:\n\n${message}`
         : message;
 
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{ text: systemInstruction }],
-          },
-          contents: [
-            {
-              role: "user",
-              parts: [{ text: userPrompt }],
-            },
-          ],
-          generationConfig: {
-            temperature: 0.1,
-            maxOutputTokens: 450,
-            responseMimeType: "application/json",
-          },
-        }),
-      }
-    );
+    // Misma estrategia resiliente de word-animation-scroll
+    const modelsToTry = [
+      "gemini-3.1-flash-lite",
+      "gemini-2.0-flash",
+      "gemini-2.5-flash",
+    ];
 
-    if (!response.ok) {
-      const errText = await response.text();
-      console.error("Gemini API error:", errText);
-      return res.status(502).json({ error: "Upstream AI error" });
+    let rawAiText = null;
+    let usedModel = null;
+    let lastError = null;
+
+    for (const modelName of modelsToTry) {
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+
+        const response = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: {
+              parts: [{ text: systemInstruction }],
+            },
+            contents: [
+              {
+                role: "user",
+                parts: [{ text: userPrompt }],
+              },
+            ],
+            generationConfig: {
+              temperature: 0.1,
+              maxOutputTokens: 800,
+              responseMimeType: "application/json",
+            },
+          }),
+        });
+
+        if (!response.ok) {
+          lastError = `${modelName} -> ${response.status}: ${await response.text()}`;
+          console.warn("⚠️ Intento fallido:", lastError);
+          continue;
+        }
+
+        const data = await response.json();
+        const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+        if (candidateText) {
+          rawAiText = candidateText.trim();
+          usedModel = modelName;
+          break;
+        }
+      } catch (err) {
+        lastError = `${modelName} -> ${err.message}`;
+        continue;
+      }
     }
 
-    const data = await response.json();
-    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
-    const parsed = JSON.parse(rawText);
+    if (!rawAiText) {
+      console.error("❌ Todos los modelos fallaron:", lastError);
+      return res.status(502).json({ error: "Upstream AI error", details: lastError });
+    }
+
+    // Limpieza defensiva por si el modelo envuelve el JSON en ```json ... ```
+    const cleanJson = rawAiText.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim();
+    const parsed = JSON.parse(cleanJson);
 
     return res.status(200).json({
       reply: parsed.reply || "",
-      sources: Array.isArray(parsed.sources) ? parsed.sources : ["profile"],
+      sources:
+        Array.isArray(parsed.sources) && parsed.sources.length > 0
+          ? parsed.sources
+          : ["profile"],
       matchScore: typeof parsed.matchScore === "number" ? parsed.matchScore : null,
-      groundedBy: "gemini-2.5-flash",
+      groundedBy: usedModel,
     });
   } catch (error) {
-    console.error("Chat handler error:", error);
-    return res.status(500).json({ error: "Internal server error" });
+    console.error("💥 Chat handler error:", error);
+    return res.status(500).json({ error: "Internal server error", message: error.message });
   }
 }
