@@ -1,5 +1,5 @@
 // src/components/Contact/ResumeDossierModal.jsx
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react";
 import gsap from "gsap";
 import { useLanguage } from "../../context/useLanguage";
 import "./ResumeDossierModal.scss";
@@ -16,7 +16,9 @@ const ResumeDossierModal = ({
   const scrollBodyRef = useRef(null);
   const chatEndRef = useRef(null);
   const msgIdCounterRef = useRef(0);
+  const tlModalRef = useRef(null);
 
+  const [isRendered, setIsRendered] = useState(isOpen);
   const [isAiDrawerOpen, setIsAiDrawerOpen] = useState(false);
   const [aiMode, setAiMode] = useState("chat"); // "chat" | "match"
   const [activeSection, setActiveSection] = useState("profile");
@@ -32,12 +34,33 @@ const ResumeDossierModal = ({
   const [inputValue, setInputValue] = useState("");
   const [isTyping, setIsTyping] = useState(false);
 
-  // 1. Animación de apertura tipo telón (SOLO cuando isOpen cambia)
+// 1. Montaje sincronizado + reset al inicio del Dossier al abrir
   useEffect(() => {
-    if (!isOpen || !sheetRef.current) return;
+    if (isOpen) {
+      setIsRendered(true);
+      setActiveSection("profile");
+      setHighlightedSection(null);
+
+      requestAnimationFrame(() => {
+        if (scrollBodyRef.current) {
+          scrollBodyRef.current.scrollTop = 0;
+        }
+      });
+    }
+  }, [isOpen]);
+
+  // 2. Coreografía cinematográfica de apertura y cierre (estilo Awwwards)
+useLayoutEffect(() => {
+    if (!isRendered || !sheetRef.current) return;
 
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline();
+      const tl = gsap.timeline({
+        paused: true,
+        onReverseComplete: () => {
+          setIsRendered(false);
+          setIsAiDrawerOpen(false);
+        },
+      });
 
       tl.fromTo(
         sheetRef.current,
@@ -47,27 +70,68 @@ const ResumeDossierModal = ({
         },
         {
           clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
-          duration: 0.75,
-          ease: "power4.inOut",
+          duration: 1.35,
+          ease: "power3.inOut",
         }
-      ).fromTo(
-        ".ed-reveal",
-        { y: 36, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.65,
-          stagger: 0.06,
-          ease: "power3.out",
-        },
-        "-=0.35"
-      );
+      )
+        .fromTo(
+          ".ed-content-container",
+          { y: 70, scale: 0.985 },
+          {
+            y: 0,
+            scale: 1,
+            duration: 1.35,
+            ease: "power3.out",
+          },
+          "<"
+        )
+        .fromTo(
+          ".ed-topbar, .ed-side-index li",
+          { y: 24, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.85,
+            stagger: 0.06,
+            ease: "power3.out",
+          },
+          "-=0.7"
+        )
+        .fromTo(
+          ".ed-reveal",
+          { y: 48, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 1.0,
+            stagger: 0.12,
+            ease: "power3.out",
+          },
+          "-=0.65"
+        );
+
+   tlModalRef.current = tl;
+      tl.timeScale(1).play();
     }, sheetRef);
 
     return () => ctx.revert();
-  }, [isOpen]);
+  }, [isRendered]);
 
-  // 2. Tecla Escape sin reiniciar GSAP
+  // 3. Reversa orgánica cuando isOpen pasa a false
+useEffect(() => {
+    if (!isOpen && tlModalRef.current && isRendered) {
+      tlModalRef.current.timeScale(1.0).reverse();
+    }
+  }, [isOpen, isRendered]);
+
+  const handleClose = useCallback(() => {
+    if (tlModalRef.current) {
+      tlModalRef.current.timeScale(1.0).reverse();
+    }
+    onClose();
+  }, [onClose]);
+
+  // 4. Tecla Escape respetando la animación de salida
   useEffect(() => {
     if (!isOpen) return;
 
@@ -76,20 +140,20 @@ const ResumeDossierModal = ({
         if (isAiDrawerOpen) {
           setIsAiDrawerOpen(false);
         } else {
-          onClose();
+          handleClose();
         }
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, isAiDrawerOpen, onClose]);
+  }, [isOpen, isAiDrawerOpen, handleClose]);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isTyping]);
 
-  if (!isOpen) return null;
+  if (!isRendered) return null;
 
   // Scroll-Spy sincronizado + detección de final de scroll para "04"
   const handleBodyScroll = () => {
@@ -257,7 +321,6 @@ const ResumeDossierModal = ({
     setInputValue("");
     setIsTyping(true);
 
-    // 1. Si es una Quick Prompt Pill, respondemos instantáneamente (0ms)
     if (isPresetPill) {
       setTimeout(() => {
         const localRes = generateLocalReply(cleanText, false);
@@ -276,7 +339,6 @@ const ResumeDossierModal = ({
       return;
     }
 
-    // 2. Si es pregunta libre o Job Match, intentamos Gemini 2.5 Flash vía /api/chat con fallback local
     try {
       const response = await fetch("/api/chat", {
         method: "POST",
@@ -306,7 +368,6 @@ const ResumeDossierModal = ({
         },
       ]);
     } catch {
-      // Fallback silencioso y determinístico si estamos en dev sin backend o sin API key
       const fallbackRes = generateLocalReply(cleanText, currentMode === "match");
       msgIdCounterRef.current += 1;
       setMessages((prev) => [
@@ -385,7 +446,7 @@ const ResumeDossierModal = ({
 
           <a
             href={pdfUrl}
-            download="Carina_Bosio_Frontend_AI_2026.pdf"
+            download="Carina Bosio - CV - 2026.pdf"
             className="ed-download-btn"
           >
             <span>{dossier.header.downloadPdf}</span>
@@ -395,7 +456,7 @@ const ResumeDossierModal = ({
           <button
             type="button"
             className="ed-close-btn"
-            onClick={onClose}
+            onClick={handleClose}
             aria-label={dossier.header.close}
           >
             <span className="close-label">ESC</span>
@@ -557,7 +618,7 @@ const ResumeDossierModal = ({
         >
           <div className="drawer-header">
             <div>
-              <span className="drawer-tag">// {t.resumeDossier.ai.kicker}</span>
+              <span className="drawer-tag">{dossier.ai.kicker}</span>
               <h3>CARINA.AI</h3>
             </div>
             <button
