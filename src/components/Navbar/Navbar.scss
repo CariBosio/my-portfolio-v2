@@ -9,10 +9,9 @@
   justify-content: space-between;
   align-items: center;
   padding: 0 3vw;
-  /* z-index MUY ALTO para estar siempre sobre el menú overlay */
   z-index: 200;
   box-sizing: border-box;
-  pointer-events: none; /* Dejamos pasar clicks a menos que toquen un link */
+  pointer-events: none;
 
   animation: fadeInNavbar 2s ease-out forwards;
   opacity: 0;
@@ -27,7 +26,7 @@
     align-items: center;
     justify-content: flex-end;
     min-width: 200px;
-    pointer-events: auto; /* Reactivamos clicks aquí */
+    pointer-events: auto;
   }
 
   .navbar-links {
@@ -86,16 +85,15 @@
     flex-direction: column;
     justify-content: center;
     align-items: flex-end;
-    gap: 9px; /* Separación un poco mayor para que la X quede bien */
+    gap: 9px;
 
     opacity: 0;
     visibility: hidden;
-    /* pointer-events se maneja con GSAP */
 
     .line {
       height: 3px;
       background-color: var(--text-color);
-      transform-origin: center; /* Importante para que rote sobre su centro */
+      transform-origin: center;
     }
 
     .line-1 {
@@ -121,94 +119,76 @@
   left: 0;
   width: 100vw;
   height: 100vh;
-  background-color: #0a0a0a; /* Un negro apenas distinto al fondo */
-  z-index: 150; /* Debajo del Navbar (200) pero encima del sitio */
+  background-color: #0a0a0a;
+  z-index: 150;
   display: flex;
   justify-content: center;
   align-items: center;
 
-  /* Inicialmente oculto (GSAP lo maneja con autoAlpha) */
   opacity: 0;
   visibility: hidden;
 
   .menu-content {
-    /* 1. Ajustamos el ancho al contenido para poder centrarlo en bloque */
     width: fit-content;
-
-    /* 2. Compensación Óptica */
-    /* Como los números salen 80px a la izquierda, empujamos la caja 
-       unos 40px o 50px a la derecha para equilibrar el "centro visual" */
     margin-left: 50px;
+
     ul {
       display: flex;
       flex-direction: column;
-      /* 3. ALINEACIÓN IZQUIERDA ESTRICTA */
-      /* Esto hace que 'Inicio' y 'Proyectos' empiecen en la misma línea vertical,
-         creando esa "columna vertebral" sólida */
       align-items: flex-start;
     }
 
     .menu-link-item {
       font-family: var(--font-serif);
-      font-size: clamp(
-        2rem,
-        1.538rem + 2.05vw,
-        4rem
-      ); /* Texto principal grande */
+      font-size: clamp(2rem, 1.538rem + 2.05vw, 4rem);
       font-weight: 700;
       color: var(--text-color);
       cursor: pointer;
-      margin-bottom: 40px; /* Más espacio entre items porque los números son grandes */
-
-      /* IMPORTANTE: Para que el número absoluto se posicione respecto a esto */
+      margin-bottom: 40px;
       position: relative;
-      z-index: 1; /* Contexto de apilamiento */
-
-      /* Quitamos flex y gap porque ahora van superpuestos */
+      z-index: 1;
       display: block;
-
       transition: transform 0.3s ease;
-
-      /* EL NÚMERO GIGANTE DE FONDO */
 
       .number {
         position: absolute;
-        top: 50%; /* Centrado verticalmente */
-        left: clamp(
-          -130px,
-          calc(-68.46px - 3.21vw),
-          -80px
-        ); /* Lo tiramos un poco a la izquierda para que asome */
-        transform: translateY(-50%); /* Corrección del centro vertical */
+        top: 50%;
+        left: clamp(-130px, calc(-68.46px - 3.21vw), -80px);
+        transform: translateY(-50%);
 
-        font-family: var(--font-sans); /* Contraste: Sans vs Serif */
-        font-size: clamp(
-          6rem,
-          5.077rem + 4.1vw,
-          10rem
-        ); /* ¡GIGANTE! Ajusta a tu gusto */
-        font-weight: 800; /* Bien gordo */
+        font-family: var(--font-sans);
+        font-size: clamp(6rem, 5.077rem + 4.1vw, 10rem);
+        font-weight: 800;
 
-        /* El efecto fantasma */
         color: transparent;
-        -webkit-text-stroke: 2px rgb(from var(--accent-color) r g b / 0.3); /* Solo borde sutil (opcional) */
-        /* O SI PREFIERES RELLENO: */
+        -webkit-text-stroke: 2px rgb(from var(--accent-color) r g b / 0.3);
         color: rgb(from var(--accent-color) r g b / 0.1);
 
-        z-index: -1; /* Se va detrás del texto */
-        pointer-events: none; /* Que no moleste al click */
+        z-index: -1;
+        pointer-events: none;
         transition: all 0.5s ease;
       }
 
-      &:hover {
+      &:not(.menu-lang-wrapper):hover {
         color: var(--accent-color);
-        transform: translateX(10px); /* Pequeño movimiento a la derecha */
+        transform: translateX(10px);
 
         .number {
-          color: rgba(255, 255, 255, 0.05); /* Blanco al 5% de opacidad */
-
-          -webkit-text-stroke: 2px rgba(255, 255, 255, 0.3); /* Solo borde sutil (opcional) */
+          color: rgba(255, 255, 255, 0.05);
+          -webkit-text-stroke: 2px rgba(255, 255, 255, 0.3);
         }
+      }
+
+      &.menu-lang-wrapper {
+        margin-top: 1.2rem;
+        margin-bottom: 0;
+        margin-left: -50px; // Compensa el margin-left de .menu-content para quedar centrado
+        padding-top: 1.5rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        justify-content: center;
+        cursor: default;
+        font-size: 1rem;
       }
     }
   }

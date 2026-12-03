@@ -42,25 +42,22 @@ const Navbar = ({ startAnimation, lenis }) => {
       return;
     }
 
-    // Si navegamos hacia Contacto o saltamos de Contacto al Inicio/Bio atravesando el pinning de Proyectos:
     const currentScroll = lenis.scroll;
-    const targetScroll = lenis.dimensions.scrollHeight * (targetElement.offsetTop / document.body.scrollHeight);
-    const crossesProjects = id === "contact" || (currentScroll > 1000 && (id === "home" || id === "about"));
+    const crossesProjects =
+      id === "contact" ||
+      (currentScroll > 1000 && (id === "home" || id === "about"));
 
     if (crossesProjects) {
       const mainContent = document.querySelector(".main-content");
 
-      // 1. Desvanecimiento elegante de la pantalla
       gsap.to(mainContent, {
         opacity: 0,
         duration: 0.3,
         ease: "power2.inOut",
         onComplete: () => {
-          // 2. Salto invisible instantáneo con las cards en reposo
           lenis.scrollTo(targetElement, { immediate: true });
           ScrollTrigger.refresh();
 
-          // 3. Reaparición suave ya en la sección de destino
           gsap.to(mainContent, {
             opacity: 1,
             duration: 0.4,
@@ -70,7 +67,6 @@ const Navbar = ({ startAnimation, lenis }) => {
         },
       });
     } else {
-      // 4. Si es entre secciones contiguas sin scrubbing largo, scroll suave estándar
       lenis.scrollTo(targetElement, {
         offset: 0,
         duration: 1.3,
@@ -251,6 +247,11 @@ const Navbar = ({ startAnimation, lenis }) => {
               <span className="link-text">{t.nav.contact}</span>
             </li>
           </ul>
+
+          {/* Selector de idioma en el overlay (esencial en mobile y tras hacer scroll) */}
+          <div className="menu-link-item menu-lang-wrapper">
+            <LanguageToggle />
+          </div>
         </div>
       </div>
     </>

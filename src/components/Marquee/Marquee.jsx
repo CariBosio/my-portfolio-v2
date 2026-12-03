@@ -1,43 +1,82 @@
 // src/components/Marquee/Marquee.jsx
-import React, { useRef, useLayoutEffect } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useLanguage } from '../../context/useLanguage';
-import './Marquee.scss';
+import React, { useRef, useLayoutEffect } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useLanguage } from "../../context/useLanguage";
+import "./Marquee.scss";
 
 gsap.registerPlugin(ScrollTrigger);
 
 const Marquee = () => {
   const { t } = useLanguage();
   const containerRef = useRef(null);
+  const track1Ref = useRef(null);
+  const track2Ref = useRef(null);
   const row1Ref = useRef(null);
   const row2Ref = useRef(null);
 
-  // Función para repetir el texto (asegura seamless loop)
   const repeatText = (text, count = 4) => Array(count).fill(text).join("");
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
       const duration = 150;
 
-      // ANIMACIÓN FILA 1 (Hacia la IZQUIERDA)
+      // 1. LOOP INFINITO FILA 1 (Izquierda)
       const tl1 = gsap.to(row1Ref.current, {
         xPercent: -50,
         ease: "none",
         duration: duration,
         repeat: -1,
+        force3D: false,
       });
 
-      // ANIMACIÓN FILA 2 (Hacia la DERECHA)
+      // 2. LOOP INFINITO FILA 2 (Derecha)
       gsap.set(row2Ref.current, { xPercent: -50 });
       const tl2 = gsap.to(row2Ref.current, {
         xPercent: 0,
         ease: "none",
         duration: duration,
         repeat: -1,
+        force3D: false,
       });
 
-      // EFECTO SHRINK (Ancho 100vw -> 80%)
+      // 3. ENTRECRUZAMIENTO EN "X" LIGADO AL SCROLL
+const crossTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: containerRef.current,
+          start: "top 60%",    // Se ven bien paralelas en toda la entrada
+          end: "center 35%",   // Completan el cruce en X cuando todavía están bien visibles en pantalla
+          scrub: 1,
+        },
+      });
+
+   crossTl
+        .fromTo(
+          track1Ref.current,
+          { rotation: 0, y: 0, transformOrigin: "68% 50%" },
+          {
+            rotation: 5.5,
+            y: 58,
+            transformOrigin: "68% 50%",
+            ease: "none",
+            force3D: false,
+          },
+          0,
+        )
+        .fromTo(
+          track2Ref.current,
+          { rotation: 0, y: 0, transformOrigin: "68% 50%" },
+          {
+            rotation: -5.5,
+            y: -58,
+            transformOrigin: "68% 50%",
+            ease: "none",
+            force3D: false,
+          },
+          0,
+        );
+
+      // 4. EFECTO SHRINK DEL CONTENEDOR
       gsap.fromTo(
         containerRef.current,
         {
@@ -45,7 +84,7 @@ const Marquee = () => {
           borderRadius: "0px",
         },
         {
-          width: "80%",
+          width: "84%",
           borderRadius: "30px",
           ease: "none",
           scrollTrigger: {
@@ -54,10 +93,10 @@ const Marquee = () => {
             end: "bottom top",
             scrub: 1,
           },
-        }
+        },
       );
 
-      // VELOCIDAD ASOCIADA AL SCROLL
+      // 5. ACELERACIÓN POR VELOCIDAD DE SCROLL
       ScrollTrigger.create({
         trigger: document.body,
         start: "top top",
@@ -71,8 +110,7 @@ const Marquee = () => {
           }
 
           const timeScaleFactor = 1 + Math.abs(scrollVel * 0.005);
-          const maxScale = 5;
-          const targetScale = Math.min(timeScaleFactor, maxScale);
+          const targetScale = Math.min(timeScaleFactor, 5);
 
           gsap.to([tl1, tl2], {
             timeScale: targetScale,
@@ -88,18 +126,18 @@ const Marquee = () => {
     }, containerRef);
 
     return () => ctx.revert();
-  }, []); // Sin dependencia en language para evitar reseteos de scroll
+  }, []);
 
   return (
     <section className="marquee-section" ref={containerRef}>
-      <div className="marquee-track">
+      <div className="marquee-track track-solid" ref={track1Ref}>
         <div className="marquee-content" ref={row1Ref}>
           <span>{repeatText(t.marquee.row1)}</span>
           <span>{repeatText(t.marquee.row1)}</span>
         </div>
       </div>
 
-      <div className="marquee-track">
+      <div className="marquee-track track-outline" ref={track2Ref}>
         <div className="marquee-content outline-text" ref={row2Ref}>
           <span>{repeatText(t.marquee.row2)}</span>
           <span>{repeatText(t.marquee.row2)}</span>

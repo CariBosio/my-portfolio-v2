@@ -24,7 +24,7 @@ const Bio = () => {
   const currentBio = t.bio[activeMode];
   const currentColor = modeColors[activeMode];
 
-  // --- 1. ANIMACIÓN "BLOCK REVEAL" DE LAS LÍNEAS (Corre una sola vez) ---
+  // --- 1. ENTRADA CINEMÁTICA Y BLOCK REVEAL ---
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
       const line1 = containerRef.current.querySelector(".line-1-text");
@@ -32,13 +32,14 @@ const Bio = () => {
       const mask1 = containerRef.current.querySelector(".mask-1");
       const mask2 = containerRef.current.querySelector(".mask-2");
 
-      // Estado inicial invisible
+      // Estado inicial invisible de los textos
       gsap.set([line1, line2], { opacity: 0 });
 
+      // Timeline conectada al scroll
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: quoteRef.current,
-          start: "top 75%",
+          start: "top 85%", // Comienza antes y más abajo, sin corte brusco
           toggleActions: "play none none reverse",
           onComplete: () => {
             hasAnimatedOnce.current = true;
@@ -46,32 +47,40 @@ const Bio = () => {
         },
       });
 
-      // Animación Línea 1
+      // A. Ascenso y desvanecimiento suave de todo el contenedor del título (elimina el corte en seco)
       tl.fromTo(
-        mask1,
-        { scaleX: 0, transformOrigin: "left center" },
-        { scaleX: 1, duration: 0.8, ease: "power3.inOut" }
+        quoteRef.current,
+        { y: 50, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.9, ease: "power3.out" }
       )
+
+        // B. Revelado con máscara - Línea 1
+        .fromTo(
+          mask1,
+          { scaleX: 0, transformOrigin: "left center" },
+          { scaleX: 1, duration: 0.75, ease: "power3.inOut" },
+          "-=0.4" // Se solapa sutilmente con el ascenso
+        )
         .set(line1, { opacity: 1 })
         .to(mask1, {
           scaleX: 0,
           transformOrigin: "right center",
-          duration: 0.8,
+          duration: 0.75,
           ease: "power3.inOut",
-        });
+        })
 
-      // Animación Línea 2 (con ligero retraso de entrada)
-      tl.fromTo(
-        mask2,
-        { scaleX: 0, transformOrigin: "left center" },
-        { scaleX: 1, duration: 0.8, ease: "power3.inOut" },
-        0.25
-      )
+        // C. Revelado con máscara - Línea 2
+        .fromTo(
+          mask2,
+          { scaleX: 0, transformOrigin: "left center" },
+          { scaleX: 1, duration: 0.75, ease: "power3.inOut" },
+          "-=0.5"
+        )
         .set(line2, { opacity: 1 })
         .to(mask2, {
           scaleX: 0,
           transformOrigin: "right center",
-          duration: 0.8,
+          duration: 0.75,
           ease: "power3.inOut",
         });
     }, containerRef);
@@ -79,7 +88,7 @@ const Bio = () => {
     return () => ctx.revert();
   }, []);
 
-  // --- 2. TRANSICIÓN SUAVE AL CAMBIAR DE IDIOMA ---
+  // --- 2. TRANSICIÓN AL CAMBIAR DE IDIOMA ---
   useEffect(() => {
     if (!hasAnimatedOnce.current) return;
 
@@ -110,7 +119,6 @@ const Bio = () => {
     >
       <div className="bio-header">
         <h2 className="quote-container" ref={quoteRef}>
-          {/* Línea 1 con su wrapper y máscara declarados en JSX */}
           <div className="line-wrapper">
             <span className="line-1-text">
               {language === "es" ? (
@@ -128,7 +136,6 @@ const Bio = () => {
             <div className="line-mask mask-1"></div>
           </div>
 
-          {/* Línea 2 con su wrapper y máscara declarados en JSX */}
           <div className="line-wrapper">
             <span className="line-2-text">
               {language === "es" ? (
@@ -152,12 +159,14 @@ const Bio = () => {
       <div className="switch-wrapper">
         <div className="switch-track">
           <button
+            type="button"
             className={`switch-btn ${activeMode === "dev" ? "active" : ""}`}
             onClick={() => setActiveMode("dev")}
           >
             {t.bio.tabDev}
           </button>
           <button
+            type="button"
             className={`switch-btn ${activeMode === "psych" ? "active" : ""}`}
             onClick={() => setActiveMode("psych")}
           >

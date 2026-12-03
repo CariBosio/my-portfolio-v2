@@ -1,40 +1,36 @@
 // src/App.jsx
 import React, { useState, useEffect, useLayoutEffect } from "react";
-// 1. IMPORTAMOS LENIS Y GSAP
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-// Componentes
 import SplashScreen from "./components/SplashScreen/SplashScreen";
 import Navbar from "./components/Navbar/Navbar";
 import Hero from "./components/Hero/Hero";
 import Bio from "./components/Bio/Bio";
 import Marquee from "./components/Marquee/Marquee";
 import Projects from "./components/Projects/Projects";
-// import LabExperiments from "./components/Projects/LabExperiments";
 import Contact from "./components/Contact/Contact";
 import "./App.css";
 
-// Registramos ScrollTrigger globalmente por seguridad
 gsap.registerPlugin(ScrollTrigger);
 
 function App() {
   const [introFinished, setIntroFinished] = useState(false);
   const [lenis, setLenis] = useState(null);
 
-  // Forzar scroll al inicio al montar el componente
+
+// 1. DESACTIVAR LA RESTAURACIÓN AUTOMÁTICA DEL NAVEGADOR Y FORZAR INICIO EN 0
   useLayoutEffect(() => {
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+
     window.scrollTo(0, 0);
-
-    const timer = setTimeout(() => {
-      window.scrollTo(0, 0);
-    }, 100);
-
-    return () => clearTimeout(timer);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
   }, []);
 
-  // --- CONFIGURACIÓN DE LENIS (SMOOTH SCROLL) ---
   useEffect(() => {
     const lenisInstance = new Lenis({
       duration: 1.2,
@@ -42,17 +38,14 @@ function App() {
       smooth: true,
     });
 
-    // Guardar en state en el siguiente frame para no bloquear el ciclo de montaje
     const frameId = requestAnimationFrame(() => {
       setLenis(lenisInstance);
     });
 
     lenisInstance.scrollTo(0, { immediate: true });
 
-    // Sincronización con ScrollTrigger
     lenisInstance.on("scroll", ScrollTrigger.update);
 
-    // Conexión GSAP Ticker
     const update = (time) => {
       lenisInstance.raf(time * 1000);
     };
@@ -67,38 +60,41 @@ function App() {
     };
   }, []);
 
-  // --- BLOQUEO DE SCROLL DURANTE SPLASH ---
+  // --- CONTROL DEL SCROLL ---
+  // 2. BLOQUEO DE SCROLL DURANTE SPLASH Y RESET A CERO AL INICIAR
   useEffect(() => {
     if (!lenis) return;
 
     if (!introFinished) {
-      document.body.style.overflowY = "hidden";
+      window.scrollTo(0, 0);
+      lenis.scrollTo(0, { immediate: true, force: true });
+      document.documentElement.style.overflow = "hidden";
+      document.body.style.overflow = "hidden";
       lenis.stop();
     } else {
-      document.body.style.overflowY = "auto";
+      window.scrollTo(0, 0);
+      lenis.scrollTo(0, { immediate: true, force: true });
+
+      document.documentElement.style.overflowY = "scroll";
+      document.body.style.overflowY = "visible";
+      document.documentElement.style.overflowX = "hidden";
+      document.body.style.overflowX = "hidden";
+
       lenis.start();
+      ScrollTrigger.refresh();
     }
   }, [introFinished, lenis]);
 
   return (
     <div className="app-container">
-      {/* Pasamos el estado al Splash para saber cuándo terminó */}
       <SplashScreen onComplete={() => setIntroFinished(true)} />
-
-      {/* Pasamos lenis directamente sin acceder a refs */}
       <Navbar startAnimation={introFinished} lenis={lenis} />
 
       <main className="main-content">
         <Hero startAnimation={introFinished} />
-
         <Bio />
-
         <Marquee />
-
         <Projects lenis={lenis} />
-
-        {/* <LabExperiments /> */}
-
         <Contact lenis={lenis} />
       </main>
     </div>
