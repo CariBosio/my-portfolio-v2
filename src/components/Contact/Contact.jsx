@@ -4,14 +4,12 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLanguage } from "../../context/useLanguage";
+import ResumeDossierModal from "./ResumeDossierModal";
 import "./Contact.scss";
 
 gsap.registerPlugin(ScrollTrigger);
 
-/**
- * Sub-componente para animar el texto de forma individual con efecto hover.
- */
-const WavyLink = ({ href, text, index, addRef }) => {
+const WavyLink = ({ href, text, index, addRef, onClick }) => {
   const linkRef = useRef(null);
 
   useGSAP(
@@ -56,11 +54,19 @@ const WavyLink = ({ href, text, index, addRef }) => {
     { scope: linkRef, dependencies: [text] },
   );
 
+  const handleLinkClick = (e) => {
+    if (onClick) {
+      e.preventDefault();
+      onClick();
+    }
+  };
+
   return (
     <a
       href={href}
-      target="_blank"
-      rel="noopener noreferrer"
+      target={onClick ? undefined : "_blank"}
+      rel={onClick ? undefined : "noopener noreferrer"}
+      onClick={handleLinkClick}
       className="big-link wavy-link"
       ref={(el) => {
         linkRef.current = el;
@@ -95,7 +101,7 @@ const WavyLink = ({ href, text, index, addRef }) => {
 };
 
 const Contact = ({ lenis }) => {
-  const { t } = useLanguage();
+const { t, language } = useLanguage();
 
   const containerRef = useRef(null);
   const titleRef = useRef(null);
@@ -114,6 +120,7 @@ const Contact = ({ lenis }) => {
   const easterEggRef = useRef(null);
 
   const [isExpanded, setIsExpanded] = useState(false);
+  const [isResumeOpen, setIsResumeOpen] = useState(false);
   const tlExpand = useRef(null);
 
   const addToLinksRef = (el, index) => {
@@ -121,18 +128,45 @@ const Contact = ({ lenis }) => {
   };
 
   useEffect(() => {
-    if (isExpanded) {
+    const navbar = document.querySelector(".navbar");
+    const isModalActive = isExpanded || isResumeOpen;
+
+    if (isModalActive) {
+      document.documentElement.style.overflow = "hidden";
       document.body.style.overflow = "hidden";
       if (lenis) lenis.stop();
+
+      if (navbar) {
+        gsap.to(navbar, {
+          autoAlpha: 0,
+          duration: 0.3,
+          ease: "power2.out",
+        });
+      }
     } else {
-      document.body.style.overflow = "";
-      if (lenis) lenis.start();
+      document.documentElement.style.overflowY = "scroll";
+      document.body.style.overflowY = "visible";
+      document.documentElement.style.overflowX = "hidden";
+      document.body.style.overflowX = "hidden";
+
+      if (navbar) {
+        gsap.to(navbar, {
+          autoAlpha: 1,
+          duration: 0.4,
+          delay: 0.2,
+          ease: "power2.out",
+        });
+      }
+
+      if (lenis) {
+        lenis.start();
+        ScrollTrigger.refresh();
+      }
     }
-  }, [isExpanded, lenis]);
+  }, [isExpanded, isResumeOpen, lenis]);
 
   useGSAP(
     () => {
-      // 1. Timeline de entrada (Scroll)
       const tlEntry = gsap.timeline({
         scrollTrigger: {
           trigger: containerRef.current,
@@ -180,7 +214,6 @@ const Contact = ({ lenis }) => {
         footer.addEventListener("mouseleave", onMouseLeave);
       }
 
-      // 2. Timeline de expansión (Click)
       tlExpand.current = gsap.timeline({
         paused: true,
         onReverseComplete: () => setIsExpanded(false),
@@ -274,7 +307,6 @@ const Contact = ({ lenis }) => {
     { scope: containerRef },
   );
 
-  // Efecto magnético del botón
   useEffect(() => {
     if (isExpanded) return;
     const btn = btnRef.current;
@@ -344,7 +376,6 @@ const Contact = ({ lenis }) => {
     tlExpand.current.reverse();
   };
 
-  // Enlaces dinámicos según idioma
   const linksData = [
     { text: t.contact.links.email, href: "mailto:caribosio72@gmail.com" },
     {
@@ -387,11 +418,13 @@ const Contact = ({ lenis }) => {
         </div>
       </div>
 
-      <div className="contact-links-overlay" ref={overlayRef}
-      style={{ 
-    pointerEvents: isExpanded ? "all" : "none",
-    visibility: isExpanded ? "visible" : "hidden" // <-- Evita que se vea si no está abierto
-  }}
+      <div
+        className="contact-links-overlay"
+        ref={overlayRef}
+        style={{
+          pointerEvents: isExpanded ? "all" : "none",
+          visibility: isExpanded ? "visible" : "hidden",
+        }}
       >
         <div className="links-container">
           {linksData.map((link, i) => (
@@ -401,6 +434,7 @@ const Contact = ({ lenis }) => {
               text={link.text}
               href={link.href}
               addRef={addToLinksRef}
+              onClick={link.isView ? () => setIsResumeOpen(true) : undefined}
             />
           ))}
 
@@ -448,6 +482,7 @@ const Contact = ({ lenis }) => {
       <footer className="micro-footer" ref={microFooterRef}>
         <div className="footer-left">
           <p>© 2026 Carina Bosio</p>
+          <img src="/favicon-dark.svg" alt="" className="logo-img" />
         </div>
         <div className="footer-center">
           <div className="easter-egg-wrapper" ref={easterEggRef}>
@@ -478,14 +513,23 @@ const Contact = ({ lenis }) => {
           <span className="separator">|</span>
           <a
             href="/CARINA BOSIO - CV - 2026.pdf"
-            target="_blank"
-            rel="noreferrer"
+            onClick={(e) => {
+              e.preventDefault();
+              setIsResumeOpen(true);
+            }}
             className="cv-link"
           >
             {t.contact.resume}
           </a>
         </div>
       </footer>
+
+    <ResumeDossierModal
+        key={language}
+        isOpen={isResumeOpen}
+        onClose={() => setIsResumeOpen(false)}
+        pdfUrl="/CARINA BOSIO - CV - 2026.pdf"
+      />
     </section>
   );
 };

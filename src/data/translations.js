@@ -49,6 +49,7 @@ export const translations = {
       sectionTitle: "Proyectos Destacados",
       viewLive: "Visitar",
       viewCode: "Código",
+      labTag: "Archivo & Exploración",
       labTitle: "Laboratorio & Experimentos",
       labSubtitle: "Exploraciones técnicas, microinteracciones y shaders",
       descriptions: {
@@ -77,6 +78,138 @@ export const translations = {
         codepen: "CodePen",
         whatsapp: "WhatsApp",
         resume: "Currículum",
+      },
+    },
+    resumeDossier: {
+      header: {
+        eyebrow: "DOSSIER EJECUTIVO // 2026",
+        role: "Frontend Engineer | React & TypeScript Specialist & AI-Driven Developer",
+        downloadPdf: "Descargar PDF",
+        close: "Cerrar Dossier",
+      },
+      tabs: {
+        dossier: "Vista Curada",
+        ai: "Preguntar a IA",
+      },
+      sections: {
+        summaryTitle: "Perfil Híbrido",
+        stackTitle: "Arquitectura & Stack",
+        educationTitle: "Formación & Certificaciones",
+        experienceTitle: "Trayectoria Profesional",
+      },
+      summary:
+        "Ingeniera Frontend especializada en el ecosistema React y TypeScript, integrando Inteligencia Artificial (RAG, LLMs) y animaciones creativas. Mi formación de grado en Psicología aporta una lectura analítica del comportamiento humano para diseñar interfaces escalables, claras y centradas en las personas.",
+      languages: "Español (Nativo) • Inglés (B1 - Lectura técnica y colaboración)",
+      stack: [
+        {
+          category: "Frontend & Creative Dev",
+          items: ["React 18", "TypeScript", "JavaScript ES6+", "Redux Toolkit", "GSAP", "Lenis", "SCSS / CSS Modules"],
+        },
+        {
+          category: "IA & Arquitectura RAG",
+          items: ["Prompt Engineering", "RAG & LangGraph", "Google Gemini API", "OCI GenAI", "AI-Driven Workflows"],
+        },
+        {
+          category: "Backend, UX & Agile",
+          items: ["Node.js", "Express", "PostgreSQL / Prisma", "Figma (Cognitive UX)", "Git / SCRUM"],
+        },
+      ],
+      education: [
+        {
+          year: "2026",
+          title: "OCI Certified AI Foundations Associate",
+          institution: "Oracle Cloud Infrastructure",
+        },
+        {
+          year: "2026",
+          title: "Google AI Professional Certificate",
+          institution: "Google",
+        },
+        {
+          year: "2025",
+          title: "ONE AI for Tech & Agentes IA",
+          institution: "Oracle / Alura Latam & BIG school",
+        },
+        {
+          year: "2023",
+          title: "Full Stack Web Development (+700 hs)",
+          institution: "Henry Bootcamp",
+        },
+        {
+          year: "2023",
+          title: "Especialización en Diseño UX/UI (208 hs)",
+          institution: "Codo a Codo 4.0 & freeCodeCamp",
+        },
+        {
+          year: "UNC",
+          title: "Licenciatura en Psicología",
+          institution: "Universidad Nacional de Córdoba",
+        },
+      ],
+      experience: [
+        {
+          role: "Full Stack & AI Integration Engineer",
+          company: "Independent R&D — Córdoba, Argentina",
+          period: "Ene 2026 – Presente",
+          highlights: [
+            "Arquitectura y desarrollo de suites con IA generativa y anclaje RAG estricto (NuevaMente, Mentis AI).",
+            "Integración de pipelines con Google Gemini, LangGraph y persistencia en Oracle Cloud Infrastructure (OCI) y Neon PostgreSQL.",
+          ],
+        },
+        {
+          role: "Frontend Developer & Scrum Coordinator",
+          company: "No Country (Simulación) — Remoto",
+          period: "Ago 2026 – Sep 2026",
+          highlights: [
+            "Arquitectura frontend de QualityTrack, plataforma de trazabilidad digital con interfaces adaptativas ('Modo Planta').",
+            "Coordinación de ceremonias Scrum, definición de backlog e integración ágil con backend.",
+          ],
+        },
+        {
+          role: "Frontend Developer & Project Leader",
+          company: "Aptugo — Remoto",
+          period: "Jun 2023 – Dic 2025",
+          highlights: [
+            "Liderazgo técnico frontend en plataformas institucionales y sistemas de gestión/reservas (Mental Test Lab, CAIM, TipTravel).",
+            "Diseño de bibliotecas de componentes reutilizables en React, code reviews y mentoría bajo estándares Clean Code.",
+          ],
+        },
+        {
+          role: "Frontend & UX Engineer (Simulación)",
+          company: "Santex / XAcademy & No Country",
+          period: "Feb 2023 – Oct 2023",
+          highlights: [
+            "Desarrollo de punta a punta de VolunTime (prototipado en Figma a React) y plataformas e-commerce / e-sports (e/stadium).",
+          ],
+        },
+      ],
+      ai: {
+        subtitle: "Consultá sobre mi trayectoria, stack técnico o enfoque híbrido Psicología + IA.",
+        welcomeMessage:
+          "Hola, soy el asistente entrenado con el perfil de Carina Bosio. Podés preguntarme sobre su experiencia en React, sus certificaciones en IA (Oracle/Google) o cómo integra la Psicología en el desarrollo frontend.",
+        youLabel: "Vos",
+        placeholder: "Escribí tu pregunta sobre Carina...",
+        sendBtn: "Enviar",
+        prompts: [
+          "¿Cómo combina Psicología y Frontend?",
+          "Experiencia en IA, RAG y proyectos",
+          "Resumen del stack para Tech Lead",
+          "Disponibilidad e idiomas",
+        ],
+        knowledgeBase: {
+          psychologyAndCode:
+            "Carina es Licenciada en Psicología (UNC) y Frontend Engineer. Aplica principios cognitivos y análisis conductual para reducir la fricción en interfaces, diseñar flujos intuitivos y liderar equipos ágiles con comunicación asertiva.",
+          aiAndRag:
+            "En 2026 obtuvo las certificaciones Oracle Cloud (OCI) AI Foundations Associate y Google AI Professional Certificate. Aplicó arquitecturas RAG y agentes en proyectos como NuevaMente (suite B2B de autoría pedagógica con LangGraph y OCI) y Mentis AI (asistente clínico contextual).",
+          techStack:
+            "Su núcleo técnico es React 18, TypeScript, JavaScript (ES6+), Redux Toolkit y animaciones de alto rendimiento con GSAP y Lenis. En backend e integración trabaja con Node.js, Express, APIs REST, PostgreSQL y Prisma.",
+          experience:
+            "Lideró desarrollos frontend durante más de 2 años y medio en Aptugo (2023–2025) creando sistemas de componentes escalables y haciendo code reviews. Además coordinó células Scrum en No Country (QualityTrack) y desarrolla soluciones IA independientes.",
+          availability:
+            "Reside en Córdoba, Argentina (UTC-3), con disponibilidad para roles remotos o proyectos freelance/contract. Habla español nativo e inglés B1 para lectura técnica y colaboración profesional.",
+          fallback:
+            "Carina es Frontend Engineer especializada en React, TypeScript e Inteligencia Artificial, con título de grado en Psicología (UNC) y certificaciones oficiales de Oracle y Google en IA (2026). Probá con alguna de las preguntas sugeridas abajo para ver detalles específicos.",
+        },
       },
     },
   },
@@ -118,6 +251,7 @@ export const translations = {
       sectionTitle: "Selected Works",
       viewLive: "Live Demo",
       viewCode: "Code",
+      labTag: "Archive & Playground",
       labTitle: "Lab & Experiments",
       labSubtitle: "Technical explorations, micro-interactions and shaders",
       descriptions: {
@@ -146,6 +280,138 @@ export const translations = {
         codepen: "CodePen",
         whatsapp: "WhatsApp",
         resume: "Resume",
+      },
+    },
+resumeDossier: {
+      header: {
+        eyebrow: "EXECUTIVE DOSSIER // 2026",
+        role: "Frontend Engineer | React & TypeScript Specialist & AI-Driven Developer",
+        downloadPdf: "Download PDF",
+        close: "Close Dossier",
+      },
+      tabs: {
+        dossier: "Curated View",
+        ai: "Ask AI",
+      },
+      sections: {
+        summaryTitle: "Hybrid Profile",
+        stackTitle: "Architecture & Stack",
+        educationTitle: "Education & Certifications",
+        experienceTitle: "Work Experience",
+      },
+      summary:
+        "Frontend Engineer specialized in the React and TypeScript ecosystem, integrating Generative AI (RAG, LLMs) and creative motion. A Bachelor's degree in Psychology brings an analytical lens to human behavior, translating complex business logic into scalable, human-centered interfaces.",
+      languages: "Spanish (Native) • English (B1 - Technical reading & collaboration)",
+      stack: [
+        {
+          category: "Frontend & Creative Dev",
+          items: ["React 18", "TypeScript", "JavaScript ES6+", "Redux Toolkit", "GSAP", "Lenis", "SCSS / CSS Modules"],
+        },
+        {
+          category: "AI & RAG Architecture",
+          items: ["Prompt Engineering", "RAG & LangGraph", "Google Gemini API", "OCI GenAI", "AI-Driven Workflows"],
+        },
+        {
+          category: "Backend, UX & Agile",
+          items: ["Node.js", "Express", "PostgreSQL / Prisma", "Figma (Cognitive UX)", "Git / SCRUM"],
+        },
+      ],
+      education: [
+        {
+          year: "2026",
+          title: "OCI Certified AI Foundations Associate",
+          institution: "Oracle Cloud Infrastructure",
+        },
+        {
+          year: "2026",
+          title: "Google AI Professional Certificate",
+          institution: "Google",
+        },
+        {
+          year: "2025",
+          title: "ONE AI for Tech & AI Agents",
+          institution: "Oracle / Alura Latam & BIG school",
+        },
+        {
+          year: "2023",
+          title: "Full Stack Web Development (700+ hrs)",
+          institution: "Henry Bootcamp",
+        },
+        {
+          year: "2023",
+          title: "UX/UI Design Specialization (208 hrs)",
+          institution: "Codo a Codo 4.0 & freeCodeCamp",
+        },
+        {
+          year: "UNC",
+          title: "Bachelor's Degree in Psychology",
+          institution: "Universidad Nacional de Córdoba",
+        },
+      ],
+      experience: [
+        {
+          role: "Full Stack & AI Integration Engineer",
+          company: "Independent R&D — Córdoba, Argentina",
+          period: "Jan 2026 – Present",
+          highlights: [
+            "Architected generative AI web suites with strict RAG grounding (NuevaMente, Mentis AI).",
+            "Integrated Google Gemini, LangGraph pipelines, and persistence on Oracle Cloud Infrastructure (OCI) and Neon PostgreSQL.",
+          ],
+        },
+        {
+          role: "Frontend Developer & Scrum Coordinator",
+          company: "No Country (Simulation) — Remote",
+          period: "Aug 2026 – Sep 2026",
+          highlights: [
+            "Built frontend architecture for QualityTrack, a digital traceability suite featuring adaptive shop-floor interfaces.",
+            "Coordinated Scrum ceremonies, backlog grooming, and agile backend integrations.",
+          ],
+        },
+        {
+          role: "Frontend Developer & Project Leader",
+          company: "Aptugo — Remote",
+          period: "Jun 2023 – Dec 2025",
+          highlights: [
+            "Led frontend architecture for institutional and booking platforms (Mental Test Lab, CAIM, TipTravel).",
+            "Designed reusable React component libraries, conducted code reviews, and mentored developers under Clean Code standards.",
+          ],
+        },
+        {
+          role: "Frontend & UX Engineer (Simulation)",
+          company: "Santex / XAcademy & No Country",
+          period: "Feb 2023 – Oct 2023",
+          highlights: [
+            "Delivered end-to-end frontend development for VolunTime (Figma to React) and e-commerce / e-sports platforms (e/stadium).",
+          ],
+        },
+      ],
+      ai: {
+        subtitle: "Ask about my career path, technical stack, or hybrid Psychology + AI approach.",
+        welcomeMessage:
+          "Hi! I'm an assistant grounded in Carina Bosio's profile. Ask me about her React architecture experience, Oracle/Google AI certifications, or how she blends Psychology into frontend engineering.",
+        youLabel: "You",
+        placeholder: "Ask a question about Carina...",
+        sendBtn: "Send",
+        prompts: [
+          "How does she blend Psychology & Frontend?",
+          "AI, RAG & project experience",
+          "Tech stack summary for a Tech Lead",
+          "Availability & languages",
+        ],
+        knowledgeBase: {
+          psychologyAndCode:
+            "Carina holds a Bachelor's degree in Psychology (UNC) alongside her Frontend Engineering career. She applies cognitive principles and behavioral analysis to minimize UI friction, craft intuitive user journeys, and lead agile teams effectively.",
+          aiAndRag:
+            "In 2026, she earned both the Oracle Cloud (OCI) AI Foundations Associate certification and the Google AI Professional Certificate. She has built RAG and agentic workflows in projects like NuevaMente (B2B pedagogical authoring suite with LangGraph & OCI) and Mentis AI (clinical RAG assistant).",
+          techStack:
+            "Her core stack centers on React 18, TypeScript, JavaScript (ES6+), Redux Toolkit, and 60fps creative motion with GSAP and Lenis. On the backend and integration side, she works with Node.js, Express, REST APIs, PostgreSQL, and Prisma.",
+          experience:
+            "She led frontend development for over 2.5 years at Aptugo (2023–2025), building scalable component systems and leading code reviews. She also coordinated Scrum teams at No Country (QualityTrack) and builds independent AI-driven products.",
+          availability:
+            "Based in Córdoba, Argentina (UTC-3), available for remote roles or contract/freelance collaborations. Native Spanish speaker with B1 English proficiency for technical documentation and team collaboration.",
+          fallback:
+            "Carina is a Frontend Engineer specializing in React, TypeScript, and Generative AI, holding a Psychology degree (UNC) and official 2026 AI certifications from Oracle and Google. Try one of the quick prompt pills below for deeper details.",
+        },
       },
     },
   },

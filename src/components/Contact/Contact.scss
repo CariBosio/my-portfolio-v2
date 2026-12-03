@@ -261,8 +261,16 @@
     }
 
     .footer-left {
-      // border: 1px solid yellow;
+      display: inline-flex;
+      align-items: center;
       justify-self: start;
+      gap: 6px;
+
+      .logo-img{
+        width: 23px;
+        height: auto;
+        flex-shrink: 0
+      }
     }
 
     .footer-center {
