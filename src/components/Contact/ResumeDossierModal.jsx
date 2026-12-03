@@ -557,7 +557,7 @@ const ResumeDossierModal = ({
         >
           <div className="drawer-header">
             <div>
-              <span className="drawer-tag">// STRICT RAG GROUNDED COPILOT</span>
+              <span className="drawer-tag">// {t.resumeDossier.ai.kicker}</span>
               <h3>CARINA.AI</h3>
             </div>
             <button

@@ -184,6 +184,7 @@ export const translations = {
         },
       ],
       ai: {
+        kicker: "// COPILOTO IA · ANCLAJE RAG ESTRICTO",
         subtitle: "Consultá sobre mi trayectoria, stack técnico o enfoque híbrido Psicología + IA.",
         welcomeMessage:
           "Hola, soy el asistente entrenado con el perfil de Carina Bosio. Podés preguntarme sobre su experiencia en React, sus certificaciones en IA (Oracle/Google) o cómo integra la Psicología en el desarrollo frontend.",
@@ -386,6 +387,7 @@ resumeDossier: {
         },
       ],
       ai: {
+        kicker: "// STRICT RAG GROUNDED COPILOT",
         subtitle: "Ask about my career path, technical stack, or hybrid Psychology + AI approach.",
         welcomeMessage:
           "Hi! I'm an assistant grounded in Carina Bosio's profile. Ask me about her React architecture experience, Oracle/Google AI certifications, or how she blends Psychology into frontend engineering.",
