@@ -1,6 +1,4 @@
-/* Importamos Bodoni Moda (Elegante) y Manrope (Moderna/Tech) */
-/* @import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;700&family=Manrope:wght@300;400;600&display=swap'); */
-
+/* src/index.css */
 @import url("https://fonts.googleapis.com/css2?family=Libre+Bodoni:ital,wght@0,400..700;1,400..700&family=Manrope:wght@300;400;600&display=swap");
 
 :root {
@@ -10,45 +8,134 @@
   --light-color: #fff1f1;
   --font-serif: "Libre Bodoni", serif;
   --font-sans: "Manrope", sans-serif;
+
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  font-weight: 400;
+ color-scheme: dark;
+  color: var(--text-color);
+  background-color: var(--bg-color);
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-* {
+*,
+*::before,
+*::after {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  -webkit-font-smoothing: antialiased;
 }
 
-html,
+/* 1. ESTRUCTURA Y RESERVA DE ESPACIO DE SCROLL */
+html {
+  background-color: var(--bg-color);
+  width: 100%;
+  min-height: 100%;
+  overflow-y: scroll;
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
+}
+
+/* Soporte exclusivo para Firefox (sin romper los pseudo-estados ::webkit en Chromium) */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: #630a0a var(--bg-color);
+  }
+}
+
 body {
   margin: 0;
   padding: 0;
-  box-sizing: border-box;
-  /* FORZAMOS el color negro desde la raíz para evitar flashes blancos */
-  background-color: var(--bg-color);
-  width: 100lvw;
-  min-height: 100lvh;
-}
-
-#root {
   background-color: var(--bg-color);
   width: 100%;
   min-height: 100vh;
-}
-
-body,
-#root {
-  width: 100%;
-  min-height: 100vh;
-  margin: 0;
-  padding: 0;
-  /* LA REGLA DE ORO: */
   overflow-x: hidden;
-  overflow-y: hidden;
+  overflow-y: visible; /* Permite el scroll nativo continuo */
   position: relative;
-  /* Ayuda a contener elementos absolutos */
 }
 
+#root {
+  background-color: var(--bg-color);
+  width: 100%;
+  min-height: 100vh;
+  position: relative;
+}
+
+/* 2. SCROLLBAR PERSONALIZADA WEBKIT (Chrome, Edge, Brave, Opera, Safari) */
+::-webkit-scrollbar {
+  width: 5px; /* Sutil y afilada, nada de pastillas gruesas */
+}
+
+/* Canal (Track): 100% camuflado en el fondo */
+::-webkit-scrollbar-track {
+  background: var(--bg-color);
+}
+
+/* Deslizador (Thumb): pastilla translúcida en reposo */
+::-webkit-scrollbar-thumb {
+  /* Degradado idéntico a la atmósfera roja/negra de tu sección de proyectos */
+  background: linear-gradient(
+    180deg,
+    rgba(18, 18, 18, 0.4) 0%,
+    #4a0707 20%,
+    #b81414 50%,
+    #4a0707 80%,
+    rgba(18, 18, 18, 0.4) 100%
+  );
+  border-radius: 2px; /* Recta y arquitectónica, adiós a la píldora de historieta */
+
+  /* Sombra asimétrica hacia la izquierda: parece luz proyectándose hacia la pantalla */
+  box-shadow:
+    -2px 0 10px rgba(184, 20, 20, 0.45),
+    -6px 0 24px rgba(100, 10, 10, 0.35);
+
+  transition:
+    background 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+/* Hover: acento de marca con brillo suave */
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(
+    180deg,
+    #3b0505 0%,
+    #8f0e0e 25%,
+    var(--accent-color) 50%,
+    #8f0e0e 75%,
+    #3b0505 100%
+  ) !important;
+  box-shadow: 
+    -3px 0 16px rgba(248, 59, 59, 0.7),
+    -8px 0 35px rgba(248, 59, 59, 0.4) !important;
+}
+
+::-webkit-scrollbar-thumb:active {
+  background: linear-gradient(
+    180deg,
+    #5c0808 0%,
+    var(--accent-color) 35%,
+    #ff6161 50%,
+    var(--accent-color) 65%,
+    #5c0808 100%
+  ) !important;
+  box-shadow: 
+    -4px 0 20px rgba(248, 59, 59, 0.9),
+    -10px 0 45px rgba(248, 59, 59, 0.6) !important;
+}
+
+/* Clic presionado / Arrastre activo
+::-webkit-scrollbar-thumb:active,
+::-webkit-scrollbar-thumb:window-inactive:active {
+  background-color: #ff5252 !important;
+  box-shadow: 0 0 14px rgba(255, 82, 82, 0.8) !important;
+} */
+
+/* 3. COMPATIBILIDAD CON LENIS SMOOTH SCROLL */
 html.lenis,
 html.lenis body {
   height: auto;
@@ -56,7 +143,6 @@ html.lenis body {
 
 .lenis.lenis-smooth {
   scroll-behavior: auto !important;
-  /* Desactivamos el smooth nativo para que no pelee con Lenis */
 }
 
 .lenis.lenis-smooth [data-lenis-prevent] {
@@ -71,74 +157,15 @@ html.lenis body {
   pointer-events: none;
 }
 
-:root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
-
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
-
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
+/* 4. RESET DE ELEMENTOS BASE */
 a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
-}
-
-a:hover {
-  color: #535bf2;
-}
-
-body {
-  margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
-}
-
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
+  color: inherit;
+  text-decoration: none;
 }
 
 button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
   font-family: inherit;
-  background-color: #1a1a1a;
   cursor: pointer;
-  transition: border-color 0.25s;
-}
-
-button:hover {
-  border-color: #646cff;
-}
-
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
-}
-
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
-  }
-
-  a:hover {
-    color: #747bff;
-  }
-
-  button {
-    background-color: #f9f9f9;
-  }
+  border: none;
+  background: none;
 }
