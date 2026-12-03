@@ -93,7 +93,7 @@ export default function LabModal({ isOpen, onClose, lenis }) {
       >
         <header className="lab-modal-header">
           <div>
-            <span className="badge">ARCHIVE & PLAYGROUND</span>
+            <span className="badge">{t.projects.labTag}</span>
             <h2>{t.projects.labTitle}</h2>
             <p>{t.projects.labSubtitle}</p>
           </div>
