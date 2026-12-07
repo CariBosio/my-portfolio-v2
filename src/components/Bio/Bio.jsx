@@ -35,11 +35,11 @@ const Bio = () => {
       // Estado inicial invisible de los textos
       gsap.set([line1, line2], { opacity: 0 });
 
-      // Timeline conectada al scroll
+      // Timeline conectada al scroll (disparo temprano y recorrido ágil)
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: quoteRef.current,
-          start: "top 85%", // Comienza antes y más abajo, sin corte brusco
+          start: "top 92%",
           toggleActions: "play none none reverse",
           onComplete: () => {
             hasAnimatedOnce.current = true;
@@ -47,25 +47,25 @@ const Bio = () => {
         },
       });
 
-      // A. Ascenso y desvanecimiento suave de todo el contenedor del título (elimina el corte en seco)
+      // A. Ascenso y desvanecimiento suave del contenedor del título
       tl.fromTo(
         quoteRef.current,
-        { y: 50, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.9, ease: "power3.out" }
+        { y: 40, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.65, ease: "power3.out" },
       )
 
         // B. Revelado con máscara - Línea 1
         .fromTo(
           mask1,
           { scaleX: 0, transformOrigin: "left center" },
-          { scaleX: 1, duration: 0.75, ease: "power3.inOut" },
-          "-=0.4" // Se solapa sutilmente con el ascenso
+          { scaleX: 1, duration: 0.52, ease: "power3.inOut" },
+          "-=0.4",
         )
         .set(line1, { opacity: 1 })
         .to(mask1, {
           scaleX: 0,
           transformOrigin: "right center",
-          duration: 0.75,
+          duration: 0.52,
           ease: "power3.inOut",
         })
 
@@ -73,14 +73,14 @@ const Bio = () => {
         .fromTo(
           mask2,
           { scaleX: 0, transformOrigin: "left center" },
-          { scaleX: 1, duration: 0.75, ease: "power3.inOut" },
-          "-=0.5"
+          { scaleX: 1, duration: 0.52, ease: "power3.inOut" },
+          "-=0.45",
         )
         .set(line2, { opacity: 1 })
         .to(mask2, {
           scaleX: 0,
           transformOrigin: "right center",
-          duration: 0.75,
+          duration: 0.52,
           ease: "power3.inOut",
         });
     }, containerRef);
@@ -95,7 +95,14 @@ const Bio = () => {
     gsap.fromTo(
       quoteRef.current,
       { opacity: 0, y: 8, filter: "blur(4px)" },
-      { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: "power2.out" }
+      {
+        opacity: 1,
+        y: 0,
+        filter: "blur(0px)",
+        duration: 0.45,
+        ease: "power2.out",
+        clearProps: "filter",
+      },
     );
   }, [language]);
 
@@ -105,7 +112,7 @@ const Bio = () => {
       gsap.fromTo(
         contentRef.current,
         { autoAlpha: 0, y: 15 },
-        { autoAlpha: 1, y: 0, duration: 0.5, ease: "power2.out" }
+        { autoAlpha: 1, y: 0, duration: 0.5, ease: "power2.out" },
       );
     }, containerRef);
     return () => ctx.revert();
@@ -185,9 +192,9 @@ const Bio = () => {
             </h3>
             <span className="card-subtitle">
               {activeMode === "dev" ? (
-                <span>&lt; {currentBio.subtitle} &gt;</span>
+             <span>{`< ${currentBio.subtitle} >`}</span>
               ) : (
-                <span>&#936; {currentBio.subtitle}</span>
+                <span>Ψ {currentBio.subtitle}</span>
               )}
             </span>
           </div>

@@ -19,6 +19,7 @@ const Marquee = () => {
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia();
       const duration = 150;
 
       // 1. LOOP INFINITO FILA 1 (Izquierda)
@@ -40,41 +41,55 @@ const Marquee = () => {
         force3D: false,
       });
 
-      // 3. ENTRECRUZAMIENTO EN "X" LIGADO AL SCROLL
-const crossTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: containerRef.current,
-          start: "top 60%",    // Se ven bien paralelas en toda la entrada
-          end: "center 35%",   // Completan el cruce en X cuando todavía están bien visibles en pantalla
-          scrub: 1,
+      // 3. ENTRECRUZAMIENTO EN "X" PROPORCIONAL AL VIEWPORT
+      mm.add(
+        {
+          isMobile: "(max-width: 900px)",
+          isDesktop: "(min-width: 901px)",
         },
-      });
+        (context) => {
+          const { isMobile } = context.conditions;
 
-   crossTl
-        .fromTo(
-          track1Ref.current,
-          { rotation: 0, y: 0, transformOrigin: "68% 50%" },
-          {
-            rotation: 5.5,
-            y: 58,
-            transformOrigin: "68% 50%",
-            ease: "none",
-            force3D: false,
-          },
-          0,
-        )
-        .fromTo(
-          track2Ref.current,
-          { rotation: 0, y: 0, transformOrigin: "68% 50%" },
-          {
-            rotation: -5.5,
-            y: -58,
-            transformOrigin: "68% 50%",
-            ease: "none",
-            force3D: false,
-          },
-          0,
-        );
+          const crossTl = gsap.timeline({
+            scrollTrigger: {
+              trigger: containerRef.current,
+              start: isMobile ? "top 80%" : "top 60%",
+              end: isMobile ? "center 42%" : "center 35%",
+              scrub: 1,
+            },
+          });
+
+          const origin = isMobile ? "50% 50%" : "68% 50%";
+          const yOffset = isMobile ? 22 : 58;
+          const angle = isMobile ? 6 : 5.5;
+
+          crossTl
+            .fromTo(
+              track1Ref.current,
+              { rotation: 0, y: 0, transformOrigin: origin },
+              {
+                rotation: angle,
+                y: yOffset,
+                transformOrigin: origin,
+                ease: "none",
+                force3D: false,
+              },
+              0,
+            )
+            .fromTo(
+              track2Ref.current,
+              { rotation: 0, y: 0, transformOrigin: origin },
+              {
+                rotation: -angle,
+                y: -yOffset,
+                transformOrigin: origin,
+                ease: "none",
+                force3D: false,
+              },
+              0,
+            );
+        },
+      );
 
       // 4. EFECTO SHRINK DEL CONTENEDOR
       gsap.fromTo(
@@ -84,12 +99,12 @@ const crossTl = gsap.timeline({
           borderRadius: "0px",
         },
         {
-          width: "84%",
-          borderRadius: "30px",
+          width: "88%",
+          borderRadius: "28px",
           ease: "none",
           scrollTrigger: {
             trigger: containerRef.current,
-            start: "top 50%",
+            start: "top 55%",
             end: "bottom top",
             scrub: 1,
           },
