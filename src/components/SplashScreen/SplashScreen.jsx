@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef } from "react";
+import React, { useLayoutEffect, useRef, useEffect } from "react";
 import gsap from "gsap";
 import Logo from "../Logo/Logo";
 import { ScrollToPlugin } from "gsap/ScrollToPlugin";
@@ -10,6 +10,10 @@ const SplashScreen = ({ onComplete }) => {
   const containerRef = useRef(null);
   const wrapperRef = useRef(null);
   const curtainRef = useRef(null);
+  const onCompleteRef = useRef(onComplete);
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
 
   const handleLogoClick = () => {
     gsap.to(window, {
@@ -49,7 +53,7 @@ const SplashScreen = ({ onComplete }) => {
       const bLength = bBodyPath.getTotalLength();
 
       // Cálculo fluido del tamaño y posición final en la esquina superior izquierda
- const initialWidth = wrapperRef.current?.offsetWidth || 300;
+      const initialWidth = wrapperRef.current?.offsetWidth || 300;
       const targetWidth = 72;
       const targetScale = targetWidth / initialWidth;
       // En 360px deja ~12px (simétrico con el 3vw del botón hamburguesa) y en 1920px ~36px
@@ -161,7 +165,7 @@ const SplashScreen = ({ onComplete }) => {
         )
         .call(
           () => {
-            if (onComplete) onComplete();
+            if (onCompleteRef.current) onCompleteRef.current();
           },
           null,
           "-=1.5",
