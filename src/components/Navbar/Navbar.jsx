@@ -18,6 +18,7 @@ const Navbar = ({ startAnimation, lenis }) => {
 
   const menuTl = useRef(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isPastHero, setIsPastHero] = useState(false);
   const line1Ref = useRef(null);
   const line2Ref = useRef(null);
 
@@ -25,10 +26,35 @@ const Navbar = ({ startAnimation, lenis }) => {
     if (startAnimation) {
       gsap.fromTo(
         navRef.current,
-        { y: -30, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.8, ease: "power3.out" },
+        { y: -30, autoAlpha: 0 },
+        {
+          y: 0,
+          autoAlpha: 1,
+          duration: 0.8,
+          ease: "power3.out",
+          clearProps: "transform",
+        },
       );
     }
+  }, [startAnimation]);
+
+  // --- ACTIVA EL DEGRADADO TEMPRANO EN EL SCROLL DEL HERO ---
+  useLayoutEffect(() => {
+    if (!startAnimation) return;
+
+    const heroSection = document.getElementById("home");
+    if (!heroSection) return;
+
+    const st = ScrollTrigger.create({
+      trigger: heroSection,
+      start: () => (window.innerWidth <= 900 ? "top+=180 top" : "top+=420 top"),
+      end: "max",
+      invalidateOnRefresh: true,
+      onEnter: () => setIsPastHero(true),
+      onLeaveBack: () => setIsPastHero(false),
+    });
+
+    return () => st.kill();
   }, [startAnimation]);
 
   const scrollToSection = (id) => {
@@ -42,41 +68,41 @@ const Navbar = ({ startAnimation, lenis }) => {
       return;
     }
 
-    const currentScroll = lenis.scroll;
-    const crossesProjects =
-      id === "contact" ||
-      (currentScroll > 1000 && (id === "home" || id === "about"));
+    // Si ya estamos en el tope de esa misma sección (ej. clic en "Inicio" estando en 0px), no hace falta transición
+    const isAlreadyAtTop =
+      id === "home"
+        ? lenis.scroll < 40
+        : Math.abs(targetElement.getBoundingClientRect().top) < 40;
 
-    if (crossesProjects) {
-      const mainContent = document.querySelector(".main-content");
-
-      gsap.to(mainContent, {
-        opacity: 0,
-        duration: 0.3,
-        ease: "power2.inOut",
-        onComplete: () => {
-          lenis.scrollTo(targetElement, { immediate: true });
-          ScrollTrigger.refresh();
-
-          gsap.to(mainContent, {
-            opacity: 1,
-            duration: 0.4,
-            ease: "power2.out",
-            delay: 0.05,
-          });
-        },
-      });
-    } else {
-      lenis.scrollTo(targetElement, {
-        offset: 0,
-        duration: 1.3,
-        lock: true,
-      });
+    if (isAlreadyAtTop) {
+      lenis.scrollTo(targetElement, { immediate: true });
+      return;
     }
+
+    // Crossfade limpio para cualquier cambio de sección (evita atravesar pins del Hero o Projects a toda velocidad)
+    const mainContent = document.querySelector(".main-content");
+
+    gsap.killTweensOf(mainContent);
+    gsap.to(mainContent, {
+      opacity: 0,
+      duration: 0.28,
+      ease: "power2.inOut",
+      onComplete: () => {
+        lenis.scrollTo(targetElement, { immediate: true, force: true });
+        ScrollTrigger.refresh();
+
+        gsap.to(mainContent, {
+          opacity: 1,
+          duration: 0.38,
+          ease: "power2.out",
+          delay: 0.04,
+        });
+      },
+    });
   };
 
   const toggleMenu = () => {
-    setIsMenuOpen(!isMenuOpen);
+    setIsMenuOpen((prev) => !prev);
   };
 
   // --- CONFIGURACIÓN DEL MENÚ OVERLAY ---
@@ -156,7 +182,6 @@ const Navbar = ({ startAnimation, lenis }) => {
             pointerEvents: "none",
           });
 
-          // Esperamos a que termine el SplashScreen y el scroll esté en 0 real
           if (!startAnimation) return;
 
           const tl = gsap.timeline({
@@ -199,7 +224,10 @@ const Navbar = ({ startAnimation, lenis }) => {
 
   return (
     <>
-      <nav className="navbar" ref={navRef}>
+      <nav
+        className={`navbar ${isPastHero && !isMenuOpen ? "is-past-hero" : ""}`}
+        ref={navRef}
+      >
         <div className="navbar-logo-placeholder"></div>
 
         <div className="nav-controls">
