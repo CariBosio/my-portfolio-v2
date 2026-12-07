@@ -1,11 +1,11 @@
 // src/components/Projects/LabModal.jsx
 import React, { useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import gsap from "gsap";
 import { useLanguage } from "../../context/useLanguage";
 import { labExperiments } from "../../data/projectsData";
 import "./LabModal.scss";
 
-// Ícono SVG de GitHub limpio y escalable
 const GithubIcon = () => (
   <svg
     viewBox="0 0 24 24"
@@ -42,43 +42,71 @@ export default function LabModal({ isOpen, onClose, lenis }) {
   const { t } = useLanguage();
   const modalRef = useRef(null);
   const contentRef = useRef(null);
+  const listRef = useRef(null);
+  // const savedScrollY = useRef(0);
 
+// Bloquea el scroll del fondo mediante Lenis + overflow sin alterar window.scrollY ni ScrollTrigger
   useEffect(() => {
+    if (!modalRef.current || !contentRef.current) return;
+
     if (isOpen) {
       if (lenis) lenis.stop();
+      document.documentElement.style.overflow = "hidden";
       document.body.style.overflow = "hidden";
+
+      if (listRef.current) {
+        listRef.current.scrollTop = 0;
+      }
 
       gsap.to(modalRef.current, {
         autoAlpha: 1,
-        duration: 0.4,
+        duration: 0.35,
         ease: "power2.out",
       });
 
       gsap.fromTo(
         contentRef.current.querySelectorAll(".lab-row"),
-        { y: 30, opacity: 0 },
+        { y: 20, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          duration: 0.45,
-          stagger: 0.07,
+          duration: 0.4,
+          stagger: 0.05,
           ease: "power3.out",
-          delay: 0.1,
+          delay: 0.06,
         },
       );
     } else {
-      if (lenis) lenis.start();
-      document.body.style.overflow = "";
-
       gsap.to(modalRef.current, {
         autoAlpha: 0,
-        duration: 0.3,
+        duration: 0.25,
         ease: "power2.in",
       });
+
+      document.documentElement.style.overflow = "";
+      document.body.style.overflow = "";
+      if (lenis) lenis.start();
     }
+
+    return () => {
+      document.documentElement.style.overflow = "";
+      document.body.style.overflow = "";
+    };
   }, [isOpen, lenis]);
 
-  return (
+  // Cierre únicamente con tecla Escape (además del botón X y clic fuera)
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") onClose();
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
+
+  return createPortal(
     <aside
       className="lab-modal-overlay"
       ref={modalRef}
@@ -107,11 +135,11 @@ export default function LabModal({ isOpen, onClose, lenis }) {
           </button>
         </header>
 
-        <ul className="lab-rows-list">
+        <ul className="lab-rows-list" ref={listRef}>
           {labExperiments.map((item) => (
             <li key={item.id} className="lab-row">
               <a
-                href={item.link}
+                href={item.link || item.github}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="row-main-link"
@@ -166,6 +194,7 @@ export default function LabModal({ isOpen, onClose, lenis }) {
           ))}
         </ul>
       </div>
-    </aside>
+    </aside>,
+    document.body,
   );
 }

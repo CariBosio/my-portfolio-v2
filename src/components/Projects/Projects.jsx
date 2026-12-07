@@ -84,7 +84,6 @@ const Projects = ({ lenis }) => {
         },
       );
 
-      // Preparación inicial del trazo SVG para animarlo por strokeDashoffset
       if (labArrowPathRef.current && labArrowHeadRef.current) {
         const pathLength = labArrowPathRef.current.getTotalLength();
         const headLength = labArrowHeadRef.current.getTotalLength();
@@ -96,7 +95,7 @@ const Projects = ({ lenis }) => {
         gsap.set(labArrowHeadRef.current, {
           strokeDasharray: headLength,
           strokeDashoffset: headLength,
-          autoAlpha: 0, // Evita que el stroke-linecap="round" asome como un punto rojo antes de tiempo
+          autoAlpha: 0,
         });
       }
 
@@ -105,23 +104,9 @@ const Projects = ({ lenis }) => {
         yPercent: -50,
         top: "50%",
         left: "50%",
-        y: "50vh",
+        y: "20dvh",
         scale: 1,
         opacity: 0,
-      });
-
-      projectsData.forEach((data, i) => {
-        if (cards[i]) {
-          gsap.set(cards[i], {
-            xPercent: -50,
-            yPercent: -50,
-            x: 0,
-            y: 0,
-            top: "150%",
-            rotation: data.rotation,
-            force3D: false,
-          });
-        }
       });
 
       mm.add(
@@ -132,146 +117,188 @@ const Projects = ({ lenis }) => {
         (context) => {
           const { isMobile } = context.conditions;
 
+          // Posición inicial de las tarjetas
+          projectsData.forEach((data, i) => {
+            if (cards[i]) {
+              gsap.set(cards[i], {
+                xPercent: -50,
+                yPercent: -50,
+                x: 0,
+                y: 0,
+                top: "150%",
+                rotation: isMobile ? data.rotation * 0.45 : data.rotation,
+                force3D: false,
+              });
+            }
+          });
+
+          // Entrada fluida del título proporcional al alto de pantalla (sin salto)
           gsap.to(headerRef.current, {
-            y: isMobile ? -280 : 0,
-            scale: 0.5,
+            y: isMobile ? "-35dvh" : 0,
+            scale: isMobile ? 0.56 : 0.5,
             opacity: 1,
             ease: "power2.out",
             scrollTrigger: {
               trigger: containerRef.current,
-              start: "top 85%",
-              end: "center 50%",
+              start: "top 90%",
+              end: "top top",
               scrub: 1,
+              invalidateOnRefresh: true,
             },
           });
-        },
-      );
 
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: containerRef.current,
-          start: "top top",
-          end: "+=4500",
-          pin: true,
-          scrub: 1,
-        },
-      });
+          const tl = gsap.timeline({
+            scrollTrigger: {
+              trigger: containerRef.current,
+              start: "top top",
+              end: isMobile ? "+=3600" : "+=4500",
+              pin: true,
+              scrub: 1,
+              invalidateOnRefresh: true,
+            },
+          });
 
-      tlRef.current = tl;
+          tlRef.current = tl;
 
-      projectsData.forEach((data, index) => {
-        const positionTime = index === 0 ? 0 : "+=0.5";
-        const card = cards[index];
-        const indexItem = indices[index];
+          projectsData.forEach((data, index) => {
+            const positionTime = index === 0 ? 0 : "+=0.5";
+            const card = cards[index];
+            const indexItem = indices[index];
 
-        tl.to(
-          card,
-          {
-            top: "50%",
-            rotation: data.endRotation,
-            duration: 3,
-            ease: "power2.out",
-            force3D: false,
-          },
-          positionTime,
-        );
+            tl.to(
+              card,
+              {
+                top: isMobile ? "53%" : "50%",
+                rotation: isMobile
+                  ? data.endRotation * 0.45
+                  : data.endRotation,
+                duration: 3,
+                ease: "power2.out",
+                force3D: false,
+              },
+              positionTime,
+            );
 
-        tl.addLabel("card-" + index);
+            tl.addLabel("card-" + index);
 
-        if (index === 0) {
+            // Mostramos barra de progreso e índices al entrar la primera card
+            if (index === 0) {
+              tl.to(
+                [progressBarContainerRef.current, indicesContainerRef.current],
+                {
+                  autoAlpha: 1,
+                  duration: 1,
+                },
+                "<",
+              );
+            }
+
+            // En desktop crece en altura; en mobile crece en ancho
+            const progressPercentage = ((index + 1) / projectsData.length) * 100;
+            tl.to(
+              progressBarRef.current,
+              isMobile
+                ? {
+                    width: `${progressPercentage}%`,
+                    height: "100%",
+                    backgroundColor: data.color,
+                    duration: 3,
+                  }
+                : {
+                    height: `${progressPercentage}%`,
+                    width: "100%",
+                    backgroundColor: data.color,
+                    duration: 3,
+                  },
+              "<",
+            );
+
+            tl.to(indices, { opacity: 0.3, duration: 0.5 }, "<");
+            tl.to(
+              ".index-text-p",
+              { textDecoration: "line-through", duration: 0.1 },
+              "<",
+            );
+
+            if (indexItem) {
+              const currentTexts = indexItem.querySelectorAll("p");
+              tl.to(currentTexts, { textDecoration: "none", duration: 0.1 }, "<");
+              tl.to(
+                indexItem,
+                {
+                  opacity: 1,
+                  color: data.color,
+                  duration: 0.5,
+                },
+                "<",
+              );
+            }
+
+            // Al finalizar la última card (EXP. 04), recién aquí aparece LAB & EXP
+            if (index === projectsData.length - 1) {
+              tl.fromTo(
+                labTriggerRef.current,
+                { autoAlpha: 0, y: isMobile ? 16 : 0, scale: 0.92 },
+                {
+                  autoAlpha: 1,
+                  y: 0,
+                  scale: 1,
+                  duration: 0.8,
+                  ease: "power3.out",
+                },
+                "+=0.15",
+              );
+
+              if (!isMobile) {
+                tl.set(labArrowContainerRef.current, { autoAlpha: 1 }, "<+0.1")
+                  .to(labArrowPathRef.current, {
+                    strokeDashoffset: 0,
+                    duration: 2.2,
+                    ease: "power1.inOut",
+                  })
+                  .set(labArrowHeadRef.current, { autoAlpha: 1 }, "-=0.25")
+                  .to(
+                    labArrowHeadRef.current,
+                    {
+                      strokeDashoffset: 0,
+                      duration: 0.65,
+                      ease: "power2.out",
+                    },
+                    "<",
+                  );
+              }
+
+              tl.to(
+                labBtnRef.current,
+                {
+                  borderColor: "rgba(248, 59, 59, 0.75)",
+                  boxShadow: "0 0 22px rgba(248, 59, 59, 0.3)",
+                  scale: 1.04,
+                  duration: 0.5,
+                  yoyo: true,
+                  repeat: 1,
+                  ease: "power2.out",
+                },
+                "-=0.2",
+              );
+            }
+          });
+
+          tl.to({}, { duration: 1.2 });
+
           tl.to(
             [
               progressBarContainerRef.current,
               indicesContainerRef.current,
               labTriggerRef.current,
+              labArrowContainerRef.current,
             ],
             {
-              autoAlpha: 1,
+              autoAlpha: 0,
               duration: 1,
+              ease: "power1.in",
             },
-            "<",
           );
-        }
-
-        const progressPercentage = ((index + 1) / projectsData.length) * 100;
-        tl.to(
-          progressBarRef.current,
-          {
-            height: `${progressPercentage}%`,
-            backgroundColor: data.color,
-            duration: 3,
-          },
-          "<",
-        );
-
-        tl.to(indices, { opacity: 0.25, duration: 0.5 }, "<");
-        tl.to(
-          ".index-text-p",
-          { textDecoration: "line-through", duration: 0.1 },
-          "<",
-        );
-
-        if (indexItem) {
-          const currentTexts = indexItem.querySelectorAll("p");
-          tl.to(currentTexts, { textDecoration: "none", duration: 0.1 }, "<");
-          tl.to(
-            indexItem,
-            {
-              opacity: 1,
-              color: data.color,
-              duration: 0.5,
-            },
-            "<",
-          );
-        }
-
-        // Al finalizar la última card (EXP. 04), dibujamos la flecha hacia LAB & EXP
-        if (index === projectsData.length - 1) {
-          tl.set(labArrowContainerRef.current, { autoAlpha: 1 }, "+=0.25")
-            .to(labArrowPathRef.current, {
-              strokeDashoffset: 0,
-              duration: 2.6,
-              ease: "power1.inOut",
-            })
-            .set(labArrowHeadRef.current, { autoAlpha: 1 }, "-=0.25")
-            .to(
-              labArrowHeadRef.current,
-              {
-                strokeDashoffset: 0,
-                duration: 0.75,
-                ease: "power2.out",
-              },
-              "<",
-            )
-            .to(
-              labBtnRef.current,
-              {
-                borderColor: "rgba(248, 59, 59, 0.7)",
-                boxShadow: "0 0 22px rgba(248, 59, 59, 0.28)",
-                scale: 1.04,
-                duration: 0.5,
-                yoyo: true,
-                repeat: 1,
-                ease: "power2.out",
-              },
-              "-=0.25",
-            );
-        }
-      });
-
-      tl.to({}, { duration: 1.2 });
-
-      tl.to(
-        [
-          progressBarContainerRef.current,
-          indicesContainerRef.current,
-          labTriggerRef.current,
-          labArrowContainerRef.current,
-        ],
-        {
-          autoAlpha: 0,
-          duration: 1,
-          ease: "power1.in",
         },
       );
     },
@@ -344,7 +371,6 @@ const Projects = ({ lenis }) => {
           xmlns="http://www.w3.org/2000/svg"
           shapeRendering="geometricPrecision"
         >
-          {/* Trazo con rulo circular amplio y salida diagonal limpia hacia el botón */}
           <path
             ref={labArrowPathRef}
             d="M 8 176 C 34 118, 114 114, 108 156 C 103 188, 62 182, 66 144 C 71 96, 132 54, 188 26"
@@ -353,7 +379,6 @@ const Projects = ({ lenis }) => {
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          {/* Punta de flecha larga, aguda y estilizada */}
           <path
             ref={labArrowHeadRef}
             d="M 164 23 L 190 25 L 176 47"

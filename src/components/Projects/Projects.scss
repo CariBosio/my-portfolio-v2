@@ -3,8 +3,8 @@
 .projects-section {
   position: relative;
   width: 100%;
-  height: 100vh;
-  overflow: visible;
+  height: 100dvh;
+  overflow: visible; // Permite que .section-glow-bridge se proyecte hacia Contact
   background-color: var(--bg-color);
   color: var(--light-color);
   font-family: var(--font-sans);
@@ -33,29 +33,31 @@
     position: absolute;
     top: 50%;
     left: 50%;
-    z-index: 0;
+    z-index: 1;
+    pointer-events: none;
 
     h1 {
-      font-size: 16vw;
+      font-size: clamp(3.2rem, 13.5vw, 15rem);
       font-weight: 300;
       color: var(--light-color);
       text-align: center;
       font-family: var(--font-serif);
       white-space: nowrap;
       letter-spacing: -0.02em;
+      margin: 0;
     }
   }
 
-  /* PROGRESS BAR */
+  /* PROGRESS BAR (Desktop vertical) */
   .progress-bar {
     position: absolute;
     top: 35%;
-    left: 20px;
+    left: clamp(14px, 1.5vw, 24px);
     width: 4px;
     height: 30%;
     background-color: rgba(255, 255, 255, 0.08);
     opacity: 0;
-    z-index: 9999;
+    z-index: 20;
     pointer-events: auto;
     border-radius: 4px;
     overflow: hidden;
@@ -68,23 +70,23 @@
     }
   }
 
-  /* INDICES LATERALES */
+  /* ÍNDICES LATERALES (Desktop) */
   .indices {
     position: absolute;
     top: 0;
-    left: 45px;
+    left: clamp(32px, 3vw, 48px);
     height: 100%;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 1.2rem;
+    gap: clamp(0.8rem, 1.4vh, 1.2rem);
     opacity: 0;
-    z-index: 9999;
+    z-index: 20;
     pointer-events: auto;
 
     .index {
       text-align: left;
-      opacity: 0.25;
+      opacity: 0.3;
       cursor: pointer;
       transition:
         transform 0.3s ease,
@@ -92,19 +94,20 @@
 
       &:hover {
         transform: translateX(6px);
-        opacity: 0.8 !important;
+        opacity: 0.85 !important;
       }
 
       .index-num {
         font-size: 0.75rem;
         letter-spacing: 0.1em;
         font-family: var(--font-sans);
-        margin-bottom: 2px;
+        margin: 0 0 2px 0;
       }
 
       .index-title {
-        font-size: 0.95rem;
+        font-size: clamp(0.82rem, 0.9vw, 0.95rem);
         font-weight: 500;
+        margin: 0;
       }
     }
   }
@@ -116,17 +119,15 @@
     left: 50%;
     transform: translate(-50%, -50%);
     width: min(62vw, 980px);
-    width: round(nearest, min(62vw, 980px), 2px);
-    min-width: 720px;
-    height: 68vh;
-    height: round(nearest, 68vh, 2px);
+    height: clamp(460px, 68dvh, 680px);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 2.2rem 2.6rem;
-    border-radius: 1.5rem;
+    padding: clamp(1.3rem, 2.4vw, 2.4rem) clamp(1.3rem, 2.8vw, 2.6rem);
+    border-radius: clamp(1.1rem, 1.6vw, 1.5rem);
+    box-sizing: border-box;
+    overflow: hidden;
 
-    /* Borde continuo RRect + sombra contenida */
     box-shadow:
       inset 0 0 0 1px var(--card-border),
       inset 0 0 0.5px 1px var(--card-border),
@@ -134,7 +135,7 @@
 
     -webkit-font-smoothing: antialiased;
     text-rendering: geometricPrecision;
-    z-index: 2;
+    z-index: 5;
     pointer-events: auto;
 
     /* BARRA SUPERIOR */
@@ -142,43 +143,44 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
 
       .card-badge {
-        font-size: 0.75rem;
+        font-size: clamp(0.68rem, 0.75vw, 0.75rem);
         font-weight: 600;
         letter-spacing: 0.15em;
+        white-space: nowrap;
       }
 
       .card-links {
         display: flex;
-        gap: 0.8rem;
+        gap: clamp(0.45rem, 0.8vw, 0.8rem);
 
         .action-link {
           --link-stroke: rgba(255, 255, 255, 0.28);
           display: inline-flex;
           align-items: center;
           gap: 5px;
-          font-size: 0.8rem;
+          font-size: clamp(0.7rem, 0.78vw, 0.8rem);
           font-weight: 600;
           text-decoration: none;
-          padding: 0.4rem 0.9rem;
+          padding: clamp(0.32rem, 0.45vw, 0.42rem) clamp(0.65rem, 0.9vw, 0.9rem);
           border-radius: 999px;
           line-height: 1;
-          border: none;
-          outline: 1px solid transparent;
           color: rgba(255, 255, 255, 0.88);
           background: rgba(0, 0, 0, 0.25);
+          white-space: nowrap;
 
           box-shadow:
             inset 0 0 0 1px var(--link-stroke),
-            inset 0 0 0.75px 1.15px var(--link-stroke),
-            0 0 1px rgba(0, 0, 0, 0);
+            inset 0 0 0.75px 1.15px var(--link-stroke);
           transition: all 0.2s ease;
 
           svg {
             flex-shrink: 0;
-            width: 13px;
-            height: 13px;
+            width: 12px;
+            height: 12px;
             stroke-width: 2.2;
           }
 
@@ -203,23 +205,25 @@
     /* CUERPO ASIMÉTRICO */
     .card-body {
       display: grid;
-      grid-template-columns: 0.85fr 1.35fr;
-      gap: 2.5rem;
+      grid-template-columns: 0.88fr 1.32fr;
+      gap: clamp(1rem, 2.4vw, 2.5rem);
       align-items: center;
-      margin: 1.2rem 0;
-      height: calc(100% - 90px);
+      flex: 1;
+      min-height: 0;
+      margin-block: clamp(0.6rem, 1.4vh, 1.2rem);
 
       .card-info {
         display: flex;
         flex-direction: column;
         justify-content: center;
+        min-height: 0;
 
         .project-title {
           font-family: var(--font-serif);
-          font-size: clamp(2.2rem, 3.2vw, 3.4rem);
+          font-size: clamp(1.65rem, 1.2rem + 1.8vw, 3.3rem);
           font-weight: 400;
-          line-height: 1.05;
-          margin-bottom: 1.2rem;
+          line-height: 1.06;
+          margin: 0 0 clamp(0.5rem, 1.2vh, 1.1rem) 0;
 
           span {
             font-style: italic;
@@ -229,38 +233,44 @@
         }
 
         .project-description {
-          font-size: 0.95rem;
-          line-height: 1.65;
+          font-size: clamp(0.78rem, 0.72rem + 0.25vw, 0.95rem);
+          line-height: 1.55;
           color: rgba(255, 255, 255, 0.85);
           font-weight: 400;
+          margin: 0;
         }
       }
 
       .card-media {
         position: relative;
+        width: 100%;
         height: 100%;
+        min-height: 0;
         display: flex;
         align-items: center;
-        overflow: visible;
+        justify-content: center;
+        overflow: hidden;
       }
     }
 
     /* FOOTER */
     .card-footer {
+      flex-shrink: 0;
+
       .tags-list {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.5rem;
+        gap: clamp(0.32rem, 0.5vw, 0.5rem);
 
         .project-tag {
-          font-size: 0.75rem;
+          font-size: clamp(0.64rem, 0.62rem + 0.12vw, 0.75rem);
           font-weight: 500;
-          color: rgba(255, 255, 255, 0.8);
-          padding: 0.28rem 0.65rem;
+          color: rgba(255, 255, 255, 0.84);
+          padding: clamp(0.2rem, 0.28vw, 0.28rem) clamp(0.48rem, 0.65vw, 0.65rem);
           border-radius: 6px;
-          border: none;
-          letter-spacing: 0.04em;
-          background: rgba(0, 0, 0, 0.2);
+          letter-spacing: 0.03em;
+          background: rgba(0, 0, 0, 0.22);
+          white-space: nowrap;
           box-shadow:
             inset 0 0 0 1px var(--tag-border),
             inset 0 0 0.5px 1px var(--tag-border);
@@ -277,7 +287,7 @@
   right: 76px;
   transform: translateY(-50%);
   width: clamp(110px, calc((100vw - min(62vw, 980px)) / 2 - 42px), 220px);
-  z-index: 3; // Sale limpiamente desde el borde de la card 04
+  z-index: 6;
   pointer-events: none;
   opacity: 0;
   filter: drop-shadow(0 0 8px rgba(248, 59, 59, 0.45));
@@ -293,19 +303,19 @@
 .lab-trigger-wrapper {
   position: absolute;
   top: 50%;
-  right: 32px;
+  right: clamp(16px, 2vw, 32px);
   transform: translateY(-50%);
-  z-index: 9999;
+  z-index: 25;
   pointer-events: auto;
   opacity: 0;
 
   .lab-trigger-btn {
     position: relative;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(20, 20, 20, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     padding: 1.2rem 0.6rem;
     border-radius: 40px;
-    color: rgba(255, 255, 255, 0.55);
+    color: rgba(255, 255, 255, 0.7);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -345,14 +355,14 @@
       display: inline-block;
       font-size: 0.85rem;
       line-height: 1;
-      color: rgba(255, 255, 255, 0.4);
+      color: rgba(255, 255, 255, 0.5);
       transition:
         transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
         color 0.3s ease;
     }
 
     &:hover {
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.1);
       border-color: rgba(255, 255, 255, 0.35);
       color: #ffffff;
       transform: translateY(-2px) scale(1.03);
@@ -397,7 +407,7 @@
   }
 }
 
-/* RESPONSIVE */
+/* RESPONSIVE ESTRUCTURAL */
 @media (max-width: 1150px) {
   .lab-guide-arrow {
     display: none;
@@ -406,64 +416,125 @@
 
 @media (max-width: 900px) {
   .projects-section {
-    .card {
-      width: 90%;
-      width: round(nearest, 90vw, 2px);
-      min-width: 0;
-      height: 70vh;
-      height: round(nearest, 70vh, 2px);
-      padding: 1.8rem;
+    /* Barra horizontal superior debajo del título */
+    .progress-bar {
+      top: calc(15dvh + 34px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(88vw, 420px);
+      height: 3px;
 
-      .card-body {
-        grid-template-columns: 1fr;
-        gap: 1.2rem;
-        height: auto;
+      .progress {
+        width: 0%;
+        height: 100%;
+      }
+    }
 
-        .card-media {
-          height: 180px;
+    /* Índices en fila horizontal limpia arriba de la tarjeta */
+    .indices {
+      top: calc(15dvh + 10px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(88vw, 420px);
+      height: auto;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+
+      .index {
+        text-align: center;
+        padding: 4px 8px;
+
+        &:hover {
+          transform: translateY(-2px);
         }
 
-        .project-title {
-          font-size: 2.2rem;
+        .index-num {
+          font-size: 0.72rem;
+          font-weight: 600;
+          margin: 0;
         }
 
-        .project-description {
-          font-size: 0.85rem;
+        .index-title {
+          display: none;
         }
       }
     }
 
-    .indices {
-      left: 10px;
-      .index-title {
-        display: none;
+    .card {
+      width: min(92vw, 540px);
+      height: clamp(440px, 61dvh, 540px);
+      padding: clamp(1.1rem, 3.5vw, 1.6rem);
+
+      .card-body {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: stretch;
+        gap: clamp(0.65rem, 1.8dvh, 1rem);
+        margin-block: clamp(0.5rem, 1.2dvh, 0.85rem);
+
+        .card-info {
+          flex-shrink: 0;
+
+          .project-title {
+            font-size: clamp(1.55rem, 5.5vw, 2.1rem);
+            margin-bottom: 0.4rem;
+          }
+
+          .project-description {
+            font-size: clamp(0.76rem, 2.2vw, 0.86rem);
+            line-height: 1.48;
+            display: -webkit-box;
+            -webkit-line-clamp: 4;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+          }
+        }
+
+        .card-media {
+          flex: 1;
+          min-height: 110px;
+          max-height: 185px;
+
+          .project-media-frame {
+            height: 100%;
+            aspect-ratio: auto;
+          }
+        }
       }
     }
   }
 
+  /* Píldora LAB & EXP centrada debajo de la card 04 al final */
   .lab-trigger-wrapper {
     top: auto;
-    bottom: 25px;
-    right: 25px;
-    transform: none;
+    bottom: clamp(14px, 2.6dvh, 24px);
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
 
     .lab-trigger-btn {
       flex-direction: row;
-      padding: 0.55rem 0.95rem;
-      gap: 0.5rem;
+      padding: 0.55rem 1.15rem;
+      gap: 0.55rem;
+      background: rgba(18, 18, 18, 0.9);
+      border-color: rgba(248, 59, 59, 0.45);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
 
       .text {
         writing-mode: horizontal-tb;
         text-orientation: mixed;
-        font-size: 0.65rem;
+        font-size: 0.68rem;
       }
 
       .arrow {
         transform: none;
       }
 
-      &:hover .arrow {
-        transform: translate(2px, -2px);
+      &:hover {
+        transform: translateY(-2px);
       }
     }
   }
