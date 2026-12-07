@@ -1,5 +1,12 @@
 // src/components/Contact/ResumeDossierModal.jsx
-import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react";
+import React, {
+  useState,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useCallback,
+} from "react";
+import { createPortal } from "react-dom";
 import gsap from "gsap";
 import { useLanguage } from "../../context/useLanguage";
 import "./ResumeDossierModal.scss";
@@ -14,6 +21,8 @@ const ResumeDossierModal = ({
 
   const sheetRef = useRef(null);
   const scrollBodyRef = useRef(null);
+  const navListRef = useRef(null);
+  const navBtnRefs = useRef({});
   const chatEndRef = useRef(null);
   const msgIdCounterRef = useRef(0);
   const tlModalRef = useRef(null);
@@ -34,7 +43,7 @@ const ResumeDossierModal = ({
   const [inputValue, setInputValue] = useState("");
   const [isTyping, setIsTyping] = useState(false);
 
-// 1. Montaje sincronizado + reset al inicio del Dossier al abrir
+  // 1. Montaje sincronizado + reset al inicio del Dossier al abrir
   useEffect(() => {
     if (isOpen) {
       setIsRendered(true);
@@ -45,12 +54,15 @@ const ResumeDossierModal = ({
         if (scrollBodyRef.current) {
           scrollBodyRef.current.scrollTop = 0;
         }
+        if (navListRef.current) {
+          navListRef.current.scrollLeft = 0;
+        }
       });
     }
   }, [isOpen]);
 
-  // 2. Coreografía cinematográfica de apertura y cierre (estilo Awwwards)
-useLayoutEffect(() => {
+  // 2. Coreografía cinematográfica de apertura y cierre
+  useLayoutEffect(() => {
     if (!isRendered || !sheetRef.current) return;
 
     const ctx = gsap.context(() => {
@@ -70,47 +82,47 @@ useLayoutEffect(() => {
         },
         {
           clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
-          duration: 1.35,
+          duration: 1.25,
           ease: "power3.inOut",
-        }
+        },
       )
         .fromTo(
           ".ed-content-container",
-          { y: 70, scale: 0.985 },
+          { y: 60, scale: 0.985 },
           {
             y: 0,
             scale: 1,
-            duration: 1.35,
+            duration: 1.25,
             ease: "power3.out",
           },
-          "<"
+          "<",
         )
         .fromTo(
           ".ed-topbar, .ed-side-index li",
-          { y: 24, opacity: 0 },
+          { y: 20, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.85,
-            stagger: 0.06,
+            duration: 0.8,
+            stagger: 0.05,
             ease: "power3.out",
           },
-          "-=0.7"
+          "-=0.65",
         )
         .fromTo(
           ".ed-reveal",
-          { y: 48, opacity: 0 },
+          { y: 40, opacity: 0 },
           {
             y: 0,
             opacity: 1,
-            duration: 1.0,
-            stagger: 0.12,
+            duration: 0.9,
+            stagger: 0.1,
             ease: "power3.out",
           },
-          "-=0.65"
+          "-=0.6",
         );
 
-   tlModalRef.current = tl;
+      tlModalRef.current = tl;
       tl.timeScale(1).play();
     }, sheetRef);
 
@@ -118,7 +130,7 @@ useLayoutEffect(() => {
   }, [isRendered]);
 
   // 3. Reversa orgánica cuando isOpen pasa a false
-useEffect(() => {
+  useEffect(() => {
     if (!isOpen && tlModalRef.current && isRendered) {
       tlModalRef.current.timeScale(1.0).reverse();
     }
@@ -149,13 +161,42 @@ useEffect(() => {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, isAiDrawerOpen, handleClose]);
 
+  // 5. Scroll al final del chat
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isTyping]);
 
+  // 6. Auto-centra con una curva sedosa (GSAP) la píldora activa en el carrusel horizontal
+  useEffect(() => {
+    const list = navListRef.current;
+    const activeBtn = navBtnRefs.current[activeSection];
+    if (!list || !activeBtn) return;
+
+    const maxScroll = list.scrollWidth - list.clientWidth;
+    if (maxScroll <= 0) return;
+
+    const listRect = list.getBoundingClientRect();
+    const btnRect = activeBtn.getBoundingClientRect();
+
+    const deltaToCenter =
+      btnRect.left - listRect.left - (listRect.width / 2 - btnRect.width / 2);
+
+    const targetScrollLeft = Math.min(
+      maxScroll,
+      Math.max(0, list.scrollLeft + deltaToCenter),
+    );
+
+    gsap.to(list, {
+      scrollLeft: targetScrollLeft,
+      duration: 0.75,
+      ease: "power3.out",
+      overwrite: "auto",
+    });
+  }, [activeSection]);
+
   if (!isRendered) return null;
 
-  // Scroll-Spy sincronizado + detección de final de scroll para "04"
+  // Scroll-Spy sincronizado con coordenadas reales respecto al contenedor scrolleable
   const handleBodyScroll = () => {
     const container = scrollBodyRef.current;
     if (!container) return;
@@ -168,13 +209,17 @@ useEffect(() => {
     }
 
     const sections = ["profile", "experience", "stack", "education"];
-    const scrollPos = scrollTop + 180;
+    const containerTop = container.getBoundingClientRect().top;
+    const triggerOffset = 150;
 
     for (let i = sections.length - 1; i >= 0; i--) {
       const el = container.querySelector(`#ed-sec-${sections[i]}`);
-      if (el && el.offsetTop <= scrollPos) {
-        setActiveSection(sections[i]);
-        break;
+      if (el) {
+        const relativeTop = el.getBoundingClientRect().top - containerTop;
+        if (relativeTop <= triggerOffset) {
+          setActiveSection(sections[i]);
+          break;
+        }
       }
     }
   };
@@ -192,10 +237,15 @@ useEffect(() => {
   // Navegación suave y destello visual al hacer clic en índice o cita verificada
   const scrollToEditorialSection = (sectionId, withFlash = false) => {
     setActiveSection(sectionId);
-    const target = sheetRef.current?.querySelector(`#ed-sec-${sectionId}`);
-    if (target && scrollBodyRef.current) {
-      scrollBodyRef.current.scrollTo({
-        top: target.offsetTop - 32,
+    const container = scrollBodyRef.current;
+    const target = container?.querySelector(`#ed-sec-${sectionId}`);
+    if (target && container) {
+      const containerTop = container.getBoundingClientRect().top;
+      const targetTop = target.getBoundingClientRect().top;
+      const destination = container.scrollTop + (targetTop - containerTop) - 24;
+
+      container.scrollTo({
+        top: Math.max(0, destination),
         behavior: "smooth",
       });
 
@@ -206,7 +256,7 @@ useEffect(() => {
     }
   };
 
-// Motor local determinístico (0ms para pills y fallback resiliente)
+  // Motor local determinístico (0ms para pills y fallback resiliente)
   const generateLocalReply = (queryText, isMatchMode = false) => {
     const q = queryText.toLowerCase();
     const kb = dossier.ai.knowledgeBase;
@@ -227,7 +277,7 @@ useEffect(() => {
         q.includes("oci")
       ) {
         matchedSkills.push(
-          "RAG, LangGraph & Gemini AI (Certificada Oracle & Google 2026)"
+          "RAG, LangGraph & Gemini AI (Certificada Oracle & Google 2026)",
         );
       }
       if (q.includes("ux") || q.includes("ui") || q.includes("figma")) {
@@ -449,7 +499,7 @@ useEffect(() => {
       ? "Disponible Remoto / Contract"
       : "Open to Remote / Contract";
 
-  return (
+  return createPortal(
     <aside
       className={`editorial-dossier-sheet ${isAiDrawerOpen ? "drawer-open" : ""}`}
       ref={sheetRef}
@@ -480,8 +530,9 @@ useEffect(() => {
             href={pdfUrl}
             download="CARINA BOSIO - CV - 2026.pdf"
             className="ed-download-btn"
+            aria-label={dossier.header.downloadPdf}
           >
-            <span>{dossier.header.downloadPdf}</span>
+            <span className="download-label">{dossier.header.downloadPdf}</span>
             <span className="arrow">↓</span>
           </a>
 
@@ -499,13 +550,16 @@ useEffect(() => {
 
       {/* CONTENEDOR PRINCIPAL */}
       <div className="ed-workspace">
-        {/* ÍNDICE LATERAL IZQUIERDO */}
+        {/* ÍNDICE DE NAVEGACIÓN (Lateral en desktop / Carrusel centrado en móvil) */}
         <nav className="ed-side-index" aria-label="Dossier index">
-          <ul>
+          <ul ref={navListRef}>
             {navItems.map((item) => (
               <li key={item.id}>
                 <button
                   type="button"
+                  ref={(el) => {
+                    navBtnRefs.current[item.id] = el;
+                  }}
                   className={activeSection === item.id ? "active" : ""}
                   onClick={() => scrollToEditorialSection(item.id)}
                 >
@@ -659,7 +713,7 @@ useEffect(() => {
               onClick={() => setIsAiDrawerOpen(false)}
               aria-label="Cerrar asistente IA"
             >
-              →
+              ✕
             </button>
           </div>
 
@@ -696,7 +750,9 @@ useEffect(() => {
                   <div className="match-score-bar">
                     <div className="score-header">
                       <span>
-                        {language === "es" ? "AFINIDAD ESTIMADA" : "ESTIMATED FIT"}
+                        {language === "es"
+                          ? "AFINIDAD ESTIMADA"
+                          : "ESTIMATED FIT"}
                       </span>
                       <strong>{msg.matchScore}%</strong>
                     </div>
@@ -729,7 +785,7 @@ useEffect(() => {
                         >
                           <span>↗ {sourceLabels[srcKey]}</span>
                         </button>
-                      ) : null
+                      ) : null,
                     )}
                   </div>
                 )}
@@ -782,7 +838,8 @@ useEffect(() => {
           </form>
         </div>
       </div>
-    </aside>
+    </aside>,
+    document.body,
   );
 };
 

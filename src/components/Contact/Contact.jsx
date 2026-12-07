@@ -101,7 +101,7 @@ const WavyLink = ({ href, text, index, addRef, onClick }) => {
 };
 
 const Contact = ({ lenis }) => {
-const { t, language } = useLanguage();
+  const { t, language } = useLanguage();
 
   const containerRef = useRef(null);
   const titleRef = useRef(null);
@@ -206,12 +206,12 @@ const { t, language } = useLanguage();
         );
 
       const footer = microFooterRef.current;
-      if (footer) {
-        const onMouseEnter = () => gsap.to(footer, { opacity: 1, duration: 0.3 });
-        const onMouseLeave = () => gsap.to(footer, { opacity: 0.4, duration: 0.3 });
+      const onFooterEnter = () => gsap.to(footer, { opacity: 1, duration: 0.3 });
+      const onFooterLeave = () => gsap.to(footer, { opacity: 0.4, duration: 0.3 });
 
-        footer.addEventListener("mouseenter", onMouseEnter);
-        footer.addEventListener("mouseleave", onMouseLeave);
+      if (footer) {
+        footer.addEventListener("mouseenter", onFooterEnter);
+        footer.addEventListener("mouseleave", onFooterLeave);
       }
 
       tlExpand.current = gsap.timeline({
@@ -275,34 +275,71 @@ const { t, language } = useLanguage();
           "-=0.1",
         );
 
+      // Easter Egg: hover en desktop + toggle por toque/clic en móvil
       const wrapper = easterEggRef.current;
-      if (!wrapper) return;
+      const parent = wrapper ? wrapper.closest(".footer-center") : null;
+      let isSloganShown = false;
 
-      const onEggEnter = () => {
+      const showSlogan = () => {
+        if (!wrapper || isSloganShown) return;
+        isSloganShown = true;
         gsap.to(wrapper, {
           y: -20,
           skewY: -2,
           duration: 0.6,
           ease: "power4.out",
+          overwrite: true,
           onComplete: () => gsap.to(wrapper, { skewY: 0, duration: 0.3 }),
         });
       };
 
-      const onEggLeave = () => {
+      const showLocation = () => {
+        if (!wrapper || !isSloganShown) return;
+        isSloganShown = false;
         gsap.to(wrapper, {
           y: 0,
           skewY: 2,
           duration: 0.6,
           ease: "power4.out",
+          overwrite: true,
           onComplete: () => gsap.to(wrapper, { skewY: 0, duration: 0.3 }),
         });
       };
 
-      const parent = wrapper.closest(".footer-center");
+      const onPointerEnter = (e) => {
+        if (e.pointerType === "mouse") showSlogan();
+      };
+
+      const onPointerLeave = (e) => {
+        if (e.pointerType === "mouse") showLocation();
+      };
+
+      const onEggClick = (e) => {
+        e.stopPropagation();
+        if (isSloganShown) {
+          showLocation();
+        } else {
+          showSlogan();
+        }
+      };
+
       if (parent) {
-        parent.addEventListener("mouseenter", onEggEnter);
-        parent.addEventListener("mouseleave", onEggLeave);
+        parent.addEventListener("pointerenter", onPointerEnter);
+        parent.addEventListener("pointerleave", onPointerLeave);
+        parent.addEventListener("click", onEggClick);
       }
+
+      return () => {
+        if (footer) {
+          footer.removeEventListener("mouseenter", onFooterEnter);
+          footer.removeEventListener("mouseleave", onFooterLeave);
+        }
+        if (parent) {
+          parent.removeEventListener("pointerenter", onPointerEnter);
+          parent.removeEventListener("pointerleave", onPointerLeave);
+          parent.removeEventListener("click", onEggClick);
+        }
+      };
     },
     { scope: containerRef },
   );
@@ -524,7 +561,7 @@ const { t, language } = useLanguage();
         </div>
       </footer>
 
-    <ResumeDossierModal
+      <ResumeDossierModal
         key={language}
         isOpen={isResumeOpen}
         onClose={() => setIsResumeOpen(false)}
