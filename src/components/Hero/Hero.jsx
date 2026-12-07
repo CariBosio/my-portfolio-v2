@@ -71,8 +71,7 @@ const Hero = ({ startAnimation }) => {
     const images = [];
     const frameObj = { frame: 0 };
 
-    // 1. Renderizado nítido en el Canvas considerando DPR
-    const render = () => {
+  const render = () => {
       const img = images[Math.round(frameObj.frame)];
       if (!img || !img.complete || img.naturalWidth === 0) return;
 
@@ -93,7 +92,9 @@ const Hero = ({ startAnimation }) => {
       } else {
         drawWidth = cHeight * imgRatio;
         drawHeight = cHeight;
-        offsetX = (cWidth - drawWidth) / 2;
+        // En móvil/tablet vertical (<= 900px), corremos el eje óptico al 56% para centrar el rostro
+      const focusX = window.innerWidth <= 900 ? 0.465 : 0.5;
+        offsetX = (cWidth - drawWidth) * focusX;
         offsetY = 0;
       }
 
@@ -103,11 +104,10 @@ const Hero = ({ startAnimation }) => {
       context.drawImage(img, offsetX, offsetY, drawWidth, drawHeight);
     };
 
-    // 2. Ajuste de dimensiones con Retina Display (DPR)
     const updateCanvasSize = () => {
       const rect = canvas.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      
+
       const w = rect.width || window.innerWidth * 0.5;
       const h = rect.height || window.innerHeight;
 
@@ -118,7 +118,6 @@ const Hero = ({ startAnimation }) => {
       }
     };
 
-    // 3. Precarga de las imágenes
     for (let i = 1; i <= TOTAL_FRAMES; i++) {
       const img = new Image();
       const num = String(i).padStart(3, "0");
@@ -134,7 +133,6 @@ const Hero = ({ startAnimation }) => {
 
     window.addEventListener("resize", updateCanvasSize);
 
-    // 4. GSAP Context & Timelines
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
 
@@ -148,6 +146,9 @@ const Hero = ({ startAnimation }) => {
           hasAnimatedOnce.current = true;
           splitTitle.revert();
           splitSubtitle.revert();
+          gsap.set([titleRef.current, subtitleRef.current], {
+            clearProps: "filter,transform",
+          });
         },
       });
 
@@ -155,8 +156,8 @@ const Hero = ({ startAnimation }) => {
 
       mm.add(
         {
-          isMobile: "(max-width: 768px)",
-          isDesktop: "(min-width: 769px)",
+          isMobile: "(max-width: 900px)",
+          isDesktop: "(min-width: 901px)",
         },
         (context) => {
           const { isMobile } = context.conditions;
@@ -164,8 +165,8 @@ const Hero = ({ startAnimation }) => {
           tl.fromTo(
             ".particles-bg",
             { opacity: 0 },
-            { opacity: 1, duration: 3, ease: "power1.inOut" },
-            "start"
+            { opacity: 1, duration: 2.5, ease: "power1.inOut" },
+            "start",
           )
             .fromTo(
               ".hero-image-container",
@@ -176,64 +177,60 @@ const Hero = ({ startAnimation }) => {
                 ease: "power4.out",
                 onUpdate: updateCanvasSize,
               },
-              "start+=0.3"
+              "start+=0.3",
             )
             .from(
               splitTitle.chars,
               {
                 duration: 1,
                 y: 10,
-                stagger: 0.05,
+                stagger: 0.04,
                 autoAlpha: 0,
-                filter: "blur(10px)",
+                filter: "blur(8px)",
               },
-              "-=0.5"
+              "-=0.5",
             )
             .from(
               splitSubtitle.words,
               {
-                duration: 1,
+                duration: 0.9,
                 y: 10,
                 stagger: 0.05,
                 autoAlpha: 0,
-                filter: "blur(5px)",
+                filter: "blur(4px)",
               },
-              "-=0.5"
+              "-=0.5",
             )
             .fromTo(
               ".scroll-indicator",
-              { opacity: 0, y: 20 },
-              { opacity: 1, y: 0, duration: 1 },
-              "-=0.5"
+              { opacity: 0, y: 16 },
+              { opacity: 1, y: 0, duration: 0.9 },
+              "-=0.4",
             );
-        }
-      );
 
-      // --- TIMELINE CON ESPERA / PAUSA FINAL ---
-      const heroScrollTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: comp.current,
-          start: "top top",
-          end: "+=2200", // Aumentamos el recorrido total de scroll para que dé respiro
-          pin: true,     // Hero clavado
-          scrub: 0.6,    // Sensación suave y orgánica
-          anticipatePin: 1,
+          const heroScrollTl = gsap.timeline({
+            scrollTrigger: {
+              trigger: comp.current,
+              start: "top top",
+              end: isMobile ? "+=1200" : "+=2200",
+              pin: true,
+              scrub: 0.6,
+              anticipatePin: 1,
+              invalidateOnRefresh: true,
+            },
+          });
+
+          heroScrollTl
+            .to(frameObj, {
+              frame: TOTAL_FRAMES - 1,
+              snap: "frame",
+              ease: "none",
+              duration: 7,
+              onUpdate: render,
+            })
+            .to({}, { duration: 3 });
         },
-      });
-
-      // 1. Animamos los frames del 0 al 97 en el primer 70% del scroll
-      heroScrollTl.to(frameObj, {
-        frame: TOTAL_FRAMES - 1,
-        snap: "frame",
-        ease: "none",
-        duration: 7, // 7 unidades de tiempo
-        onUpdate: render,
-      });
-
-      // 2. Tiempo de descanso con mirada al frente (el último 30% del scroll)
-      // No hace nada visualmente: te quedas clavada mirando al usuario mientras sigue bajando
-      heroScrollTl.to({}, { duration: 3 });
-
+      );
     }, comp);
 
     return () => {
@@ -253,7 +250,14 @@ const Hero = ({ startAnimation }) => {
     gsap.fromTo(
       subtitleRef.current,
       { opacity: 0, y: 6, filter: "blur(4px)" },
-      { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: "power2.out" }
+      {
+        opacity: 1,
+        y: 0,
+        filter: "blur(0px)",
+        duration: 0.45,
+        ease: "power2.out",
+        clearProps: "filter",
+      },
     );
   }, [language]);
 

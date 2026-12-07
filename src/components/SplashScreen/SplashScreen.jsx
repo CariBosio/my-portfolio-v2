@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useRef } from "react"; // Agregué useState por si acaso, aunque no lo usamos en este snippet específico, es buena práctica mantener imports limpios.
+import React, { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import Logo from "../Logo/Logo";
 import { ScrollToPlugin } from "gsap/ScrollToPlugin";
@@ -21,7 +21,6 @@ const SplashScreen = ({ onComplete }) => {
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
-      // 1. QUITAMOS el onComplete de aquí para tener control manual
       const tl = gsap.timeline();
 
       // SETUP
@@ -49,7 +48,14 @@ const SplashScreen = ({ onComplete }) => {
       const bBodyPath = sigPaths[1];
       const bLength = bBodyPath.getTotalLength();
 
-      // ANIMACIÓN (Tu secuencia original)
+      // Cálculo fluido del tamaño y posición final en la esquina superior izquierda
+ const initialWidth = wrapperRef.current?.offsetWidth || 300;
+      const targetWidth = 72;
+      const targetScale = targetWidth / initialWidth;
+      // En 360px deja ~12px (simétrico con el 3vw del botón hamburguesa) y en 1920px ~36px
+      const marginLeft = Math.min(Math.max(12, window.innerWidth * 0.02), 38);
+
+      // ANIMACIÓN
       tl.to(".geo-part", { autoAlpha: 1, duration: 0 })
         .to(".c-letter", { opacity: 1, duration: 1 })
         .to(
@@ -107,9 +113,9 @@ const SplashScreen = ({ onComplete }) => {
           },
           "-=0.2",
         )
-        .to({}, { duration: 0.8 }) // Pequeña pausa para leer
+        .to({}, { duration: 0.8 })
 
-        // MOVER EL LOGO
+        // MOVER EL LOGO HACIA EL NAVBAR
         .to(
           [sigPaths[2], sigPaths[3], sigPaths[4], ".i-dot"],
           {
@@ -119,7 +125,6 @@ const SplashScreen = ({ onComplete }) => {
           },
           "start-move",
         )
-
         .to(
           bBodyPath,
           {
@@ -129,13 +134,12 @@ const SplashScreen = ({ onComplete }) => {
           },
           "start-move",
         )
-
         .to(
           wrapperRef.current,
           {
             y: -window.innerHeight / 2 + 40,
-            x: -window.innerWidth / 2 + 65,
-            scale: 0.25,
+            x: -window.innerWidth / 2 + marginLeft + targetWidth / 2,
+            scale: targetScale,
             duration: 1.2,
             ease: "power3.inOut",
           },
@@ -155,10 +159,6 @@ const SplashScreen = ({ onComplete }) => {
           },
           "-=1.0",
         )
-
-        // --- AQUÍ ESTÁ EL TRUCO MATEMÁTICO ---
-        // Usamos .call() para disparar la función onComplete()
-        // El tercer parámetro "-=1.5" significa: "Ejecuta esto 1.5 segundos ANTES de que termine todo lo anterior"
         .call(
           () => {
             if (onComplete) onComplete();
