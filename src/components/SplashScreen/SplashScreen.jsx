@@ -59,30 +59,34 @@ const SplashScreen = ({ onComplete }) => {
       // En 360px deja ~12px (simétrico con el 3vw del botón hamburguesa) y en 1920px ~36px
       const marginLeft = Math.min(Math.max(12, window.innerWidth * 0.02), 38);
 
-      // ANIMACIÓN
+      // ANIMACIÓN ÁGIL (~4.3s total)
       tl.to(".geo-part", { autoAlpha: 1, duration: 0 })
-        .to(".c-letter", { opacity: 1, duration: 1 })
+        .to(".c-letter", { opacity: 1, duration: 0.65 })
         .to(
           ".geo-part path[stroke]",
           {
             strokeDashoffset: 0,
             autoAlpha: 1,
-            duration: 1.2,
+            duration: 0.75,
             ease: "power2.inOut",
-            stagger: 0.2,
+            stagger: 0.12,
           },
           "<",
         )
-        .to(sigPaths[0], {
-          strokeDashoffset: 0,
-          autoAlpha: 1,
-          duration: 0.4,
-          ease: "power1.out",
-        })
+        .to(
+          sigPaths[0],
+          {
+            strokeDashoffset: 0,
+            autoAlpha: 1,
+            duration: 0.28,
+            ease: "power1.out",
+          },
+          "-=0.25",
+        )
         .to(sigPaths[1], {
           strokeDashoffset: 0,
           autoAlpha: 1,
-          duration: 1.4,
+          duration: 0.85,
           ease: "power1.out",
         })
         .to(
@@ -90,41 +94,45 @@ const SplashScreen = ({ onComplete }) => {
           {
             strokeDashoffset: 0,
             autoAlpha: 1,
-            duration: 0.5,
+            duration: 0.35,
             ease: "power1.out",
           },
-          "-=0.1",
+          "-=0.12",
         )
         .to(
           sigPaths[3],
-          { strokeDashoffset: 0, autoAlpha: 1, duration: 0.8, ease: "none" },
+          { strokeDashoffset: 0, autoAlpha: 1, duration: 0.5, ease: "none" },
           "-=0.1",
         )
-        .to(sigPaths[4], {
-          strokeDashoffset: 0,
-          autoAlpha: 1,
-          duration: 1.2,
-          ease: "none",
-        })
+        .to(
+          sigPaths[4],
+          {
+            strokeDashoffset: 0,
+            autoAlpha: 1,
+            duration: 0.75,
+            ease: "none",
+          },
+          "-=0.08",
+        )
         .to(
           ".i-dot",
           {
-            duration: 1.5,
+            duration: 0.85,
             autoAlpha: 1,
             y: 0,
             scale: 1.5,
             ease: "elastic.out(1, 0.4)",
           },
-          "-=0.2",
+          "-=0.25",
         )
-        .to({}, { duration: 0.8 })
+        .to({}, { duration: 0.3 })
 
         // MOVER EL LOGO HACIA EL NAVBAR
         .to(
           [sigPaths[2], sigPaths[3], sigPaths[4], ".i-dot"],
           {
             opacity: 0,
-            duration: 0.5,
+            duration: 0.35,
             ease: "power2.in",
           },
           "start-move",
@@ -133,7 +141,7 @@ const SplashScreen = ({ onComplete }) => {
           bBodyPath,
           {
             strokeDasharray: `${bLength - 55} ${bLength + 30}`,
-            duration: 0.8,
+            duration: 0.55,
             ease: "power2.inOut",
           },
           "start-move",
@@ -144,7 +152,7 @@ const SplashScreen = ({ onComplete }) => {
             y: -window.innerHeight / 2 + 40,
             x: -window.innerWidth / 2 + marginLeft + targetWidth / 2,
             scale: targetScale,
-            duration: 1.2,
+            duration: 0.75,
             ease: "power3.inOut",
           },
           "start-move",
@@ -155,20 +163,20 @@ const SplashScreen = ({ onComplete }) => {
           curtainRef.current,
           {
             opacity: 0,
-            duration: 1.2,
+            duration: 0.75,
             ease: "power2.inOut",
             onStart: () => {
               gsap.set(curtainRef.current, { pointerEvents: "none" });
             },
           },
-          "-=1.0",
+          "-=0.65",
         )
         .call(
           () => {
             if (onCompleteRef.current) onCompleteRef.current();
           },
           null,
-          "-=1.5",
+          "-=0.7",
         );
     }, containerRef);
 
