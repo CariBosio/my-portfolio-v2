@@ -9,18 +9,33 @@ import "./Navbar.scss";
 
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
 
-const Navbar = ({ startAnimation, lenis }) => {
-  const { t } = useLanguage();
+const Navbar = ({ startAnimation, lenis, onOpenResume }) => {
+  const { t, language } = useLanguage();
   const navRef = useRef(null);
   const linksRef = useRef(null);
+  const langDesktopRef = useRef(null);
   const burgerRef = useRef(null);
   const menuRef = useRef(null);
+  const dossierPillRef = useRef(null);
 
   const menuTl = useRef(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isPastHero, setIsPastHero] = useState(false);
   const line1Ref = useRef(null);
   const line2Ref = useRef(null);
+
+  const dossierPillLabel =
+    language === "es" ? "Dossier // IA" : "Dossier // AI";
+  const dossierCardKicker =
+    language === "es"
+      ? "// EXPEDIENTE INTERACTIVO • COPILOTO RAG"
+      : "// INTERACTIVE FILE • RAG COPILOT";
+  const dossierCardTitle =
+    language === "es" ? "Currículum & CARINA.AI" : "Resume & CARINA.AI";
+  const dossierCardSub =
+    language === "es"
+      ? "Explorá mi trayectoria o consultá mi perfil en vivo"
+      : "Explore my background or query my profile live";
 
   useEffect(() => {
     if (startAnimation) {
@@ -37,6 +52,37 @@ const Navbar = ({ startAnimation, lenis }) => {
       );
     }
   }, [startAnimation]);
+
+  // --- MICRO-INTERACCIÓN MAGNÉTICA EN LA PILL DEL DOSSIER ---
+  useLayoutEffect(() => {
+    const pill = dossierPillRef.current;
+    if (!pill) return;
+
+    const xTo = gsap.quickTo(pill, "x", { duration: 0.45, ease: "power3.out" });
+    const yTo = gsap.quickTo(pill, "y", { duration: 0.45, ease: "power3.out" });
+
+    const handleMouseMove = (e) => {
+      if (window.innerWidth <= 900) return;
+      const rect = pill.getBoundingClientRect();
+      const relX = e.clientX - (rect.left + rect.width / 2);
+      const relY = e.clientY - (rect.top + rect.height / 2);
+      xTo(relX * 0.25);
+      yTo(relY * 0.32);
+    };
+
+    const handleMouseLeave = () => {
+      xTo(0);
+      yTo(0);
+    };
+
+    pill.addEventListener("mousemove", handleMouseMove);
+    pill.addEventListener("mouseleave", handleMouseLeave);
+
+    return () => {
+      pill.removeEventListener("mousemove", handleMouseMove);
+      pill.removeEventListener("mouseleave", handleMouseLeave);
+    };
+  }, []);
 
   // --- ACTIVA EL DEGRADADO TEMPRANO EN EL SCROLL DEL HERO ---
   useLayoutEffect(() => {
@@ -68,7 +114,6 @@ const Navbar = ({ startAnimation, lenis }) => {
       return;
     }
 
-    // Si ya estamos en el tope de esa misma sección (ej. clic en "Inicio" estando en 0px), no hace falta transición
     const isAlreadyAtTop =
       id === "home"
         ? lenis.scroll < 40
@@ -79,7 +124,6 @@ const Navbar = ({ startAnimation, lenis }) => {
       return;
     }
 
-    // Crossfade limpio para cualquier cambio de sección (evita atravesar pins del Hero o Projects a toda velocidad)
     const mainContent = document.querySelector(".main-content");
 
     gsap.killTweensOf(mainContent);
@@ -101,6 +145,17 @@ const Navbar = ({ startAnimation, lenis }) => {
     });
   };
 
+  const handleOpenDossier = (fromOverlay = false) => {
+    if (fromOverlay) {
+      setIsMenuOpen(false);
+      setTimeout(() => {
+        if (onOpenResume) onOpenResume();
+      }, 180);
+    } else if (onOpenResume) {
+      onOpenResume();
+    }
+  };
+
   const toggleMenu = () => {
     setIsMenuOpen((prev) => !prev);
   };
@@ -112,7 +167,7 @@ const Navbar = ({ startAnimation, lenis }) => {
         .timeline({ paused: true })
         .to(menuRef.current, {
           autoAlpha: 1,
-          duration: 0.6,
+          duration: 0.55,
           ease: "power3.inOut",
         })
         .to(
@@ -133,9 +188,27 @@ const Navbar = ({ startAnimation, lenis }) => {
         )
         .fromTo(
           ".menu-link-item",
-          { y: 50, opacity: 0 },
-          { y: 0, opacity: 1, stagger: 0.1, duration: 0.5, ease: "power2.out" },
-          "-=0.3",
+          { y: 42, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            stagger: 0.08,
+            duration: 0.48,
+            ease: "power3.out",
+          },
+          "-=0.28",
+        )
+        .fromTo(
+          ".menu-dossier-card",
+          { y: 28, opacity: 0, scale: 0.96 },
+          {
+            y: 0,
+            opacity: 1,
+            scale: 1,
+            duration: 0.52,
+            ease: "power3.out",
+          },
+          "-=0.35",
         );
     }, navRef);
 
@@ -152,6 +225,23 @@ const Navbar = ({ startAnimation, lenis }) => {
     }
   }, [isMenuOpen]);
 
+  // --- BLOQUEA EL SCROLL DE FONDO MIENTRAS EL MENÚ OVERLAY ESTÁ ABIERTO ---
+  useEffect(() => {
+    if (!startAnimation) return;
+
+    if (isMenuOpen) {
+      document.documentElement.style.overflow = "hidden";
+      document.body.style.overflow = "hidden";
+      if (lenis) lenis.stop();
+    } else {
+      document.documentElement.style.overflowY = "scroll";
+      document.body.style.overflowY = "visible";
+      document.documentElement.style.overflowX = "hidden";
+      document.body.style.overflowX = "hidden";
+      if (lenis) lenis.start();
+    }
+  }, [isMenuOpen, lenis, startAnimation]);
+
   // --- RESPONSIVE GSAP MATCHMEDIA (SINCRONIZADO CON startAnimation) ---
   useLayoutEffect(() => {
     const mm = gsap.matchMedia();
@@ -165,7 +255,11 @@ const Navbar = ({ startAnimation, lenis }) => {
         let { isMobile } = context.conditions;
 
         if (isMobile) {
-          gsap.set(linksRef.current, { autoAlpha: 0, display: "none" });
+          gsap.set([linksRef.current, langDesktopRef.current], {
+            autoAlpha: 0,
+            display: "none",
+          });
+          gsap.set(dossierPillRef.current, { marginRight: 0 });
           gsap.set(burgerRef.current, {
             autoAlpha: 1,
             x: 0,
@@ -173,8 +267,13 @@ const Navbar = ({ startAnimation, lenis }) => {
             pointerEvents: "auto",
           });
         } else {
-          // Estado inicial garantizado en 0px (links visibles, hamburguesa oculta)
           gsap.set(linksRef.current, { autoAlpha: 1, display: "flex", x: 0 });
+          gsap.set(langDesktopRef.current, {
+            autoAlpha: 1,
+            display: "flex",
+            x: 0,
+          });
+          gsap.set(dossierPillRef.current, { marginRight: 0 });
           gsap.set(burgerRef.current, {
             autoAlpha: 0,
             x: 20,
@@ -195,24 +294,34 @@ const Navbar = ({ startAnimation, lenis }) => {
             },
           });
 
-          tl.to(linksRef.current, {
+          tl.to([linksRef.current, langDesktopRef.current], {
             autoAlpha: 0,
-            x: 50,
+            x: 35,
             pointerEvents: "none",
             duration: 0.5,
             ease: "power1.in",
-          }).to(
-            burgerRef.current,
-            {
-              autoAlpha: 1,
-              x: 0,
-              rotation: 0,
-              pointerEvents: "auto",
-              duration: 0.5,
-              ease: "power1.out",
-            },
-            ">",
-          );
+          })
+            .to(
+              dossierPillRef.current,
+              {
+                marginRight: 52,
+                duration: 0.5,
+                ease: "power2.inOut",
+              },
+              "<",
+            )
+            .to(
+              burgerRef.current,
+              {
+                autoAlpha: 1,
+                x: 0,
+                rotation: 0,
+                pointerEvents: "auto",
+                duration: 0.5,
+                ease: "power1.out",
+              },
+              "<0.15",
+            );
 
           tl.progress(0);
         }
@@ -225,7 +334,7 @@ const Navbar = ({ startAnimation, lenis }) => {
   return (
     <>
       <nav
-        className={`navbar ${isPastHero && !isMenuOpen ? "is-past-hero" : ""}`}
+        className={`navbar ${isPastHero && !isMenuOpen ? "is-past-hero" : ""} ${isMenuOpen ? "is-menu-open" : ""}`}
         ref={navRef}
       >
         <div className="navbar-logo-placeholder"></div>
@@ -238,10 +347,26 @@ const Navbar = ({ startAnimation, lenis }) => {
               {t.nav.projects}
             </li>
             <li onClick={() => scrollToSection("contact")}>{t.nav.contact}</li>
-            <li className="lang-item">
-              <LanguageToggle />
-            </li>
           </ul>
+
+          {/* CÁPSULA PERSISTENTE (ANTES DE ES/EN EN DESKTOP Y JUNTO A HAMBURGUESA AL SCROLLEAR) */}
+          <button
+            type="button"
+            ref={dossierPillRef}
+            className="nav-dossier-pill"
+            onClick={() => handleOpenDossier(isMenuOpen)}
+          >
+            <span className="pill-dot" aria-hidden="true" />
+            <span>{dossierPillLabel}</span>
+            <span className="pill-arrow" aria-hidden="true">
+              ↗
+            </span>
+          </button>
+
+          {/* SELECTOR DE IDIOMA EN DESKTOP (A LA DERECHA DE LA CÁPSULA DOSSIER) */}
+          <div className="desktop-lang-slot" ref={langDesktopRef}>
+            <LanguageToggle />
+          </div>
 
           <div className="hamburger-btn" ref={burgerRef} onClick={toggleMenu}>
             <div className="line line-1" ref={line1Ref}></div>
@@ -251,41 +376,71 @@ const Navbar = ({ startAnimation, lenis }) => {
       </nav>
 
       <div className="menu-overlay" ref={menuRef}>
-        <div className="menu-content">
-          <ul>
-            <li
-              className="menu-link-item"
-              onClick={() => scrollToSection("home")}
-            >
-              <span className="number">01</span>
-              <span className="link-text">{t.nav.home}</span>
-            </li>
-            <li
-              className="menu-link-item"
-              onClick={() => scrollToSection("about")}
-            >
-              <span className="number">02</span>
-              <span className="link-text">{t.nav.bio}</span>
-            </li>
-            <li
-              className="menu-link-item"
-              onClick={() => scrollToSection("projects")}
-            >
-              <span className="number">03</span>
-              <span className="link-text">{t.nav.projects}</span>
-            </li>
-            <li
-              className="menu-link-item"
-              onClick={() => scrollToSection("contact")}
-            >
-              <span className="number">04</span>
-              <span className="link-text">{t.nav.contact}</span>
-            </li>
-          </ul>
+        <div className="menu-ambient-glow" aria-hidden="true" />
 
-          <div className="menu-link-item menu-lang-wrapper">
-            <LanguageToggle />
+        <div className="menu-grid-layout">
+          <div className="menu-content">
+            <ul>
+              <li
+                className="menu-link-item"
+                onClick={() => scrollToSection("home")}
+              >
+                <span className="number">01</span>
+                <span className="link-text">{t.nav.home}</span>
+              </li>
+              <li
+                className="menu-link-item"
+                onClick={() => scrollToSection("about")}
+              >
+                <span className="number">02</span>
+                <span className="link-text">{t.nav.bio}</span>
+              </li>
+              <li
+                className="menu-link-item"
+                onClick={() => scrollToSection("projects")}
+              >
+                <span className="number">03</span>
+                <span className="link-text">{t.nav.projects}</span>
+              </li>
+              <li
+                className="menu-link-item"
+                onClick={() => scrollToSection("contact")}
+              >
+                <span className="number">04</span>
+                <span className="link-text">{t.nav.contact}</span>
+              </li>
+            </ul>
+
+            <div className="menu-link-item menu-lang-wrapper">
+              <LanguageToggle />
+            </div>
           </div>
+
+          {/* TARJETA EDITORIAL DEL DOSSIER + CARINA.AI */}
+          <aside className="menu-dossier-aside">
+            <button
+              type="button"
+              className="menu-dossier-card"
+              onClick={() => handleOpenDossier(true)}
+            >
+              <div className="card-top-row">
+                <span className="card-kicker">{dossierCardKicker}</span>
+                <span className="card-live-badge">
+                  <i /> LIVE
+                </span>
+              </div>
+
+              <h3 className="card-title">{dossierCardTitle}</h3>
+              <p className="card-desc">{dossierCardSub}</p>
+
+              <div className="card-footer-row">
+                <span className="card-cta">
+                  {language === "es" ? "Abrir Dossier" : "Open Dossier"}
+                </span>
+                <span className="card-arrow">↗</span>
+              </div>
+            </button>
+          </aside>
         </div>
       </div>
     </>
