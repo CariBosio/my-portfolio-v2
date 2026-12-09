@@ -138,8 +138,16 @@ export const labExperiments = [
     link: "https://core-ai-chat.vercel.app/",
     github: "https://github.com/CariBosio/core-ai-chat",
   },
-  {
+{
     id: "lab-4",
+    title: "Porsche Archive – Kinetic Mask Showcase",
+    tech: "React / Vite / SVG Masking / GSAP / CSS Modules / Vercel",
+    year: "2026",
+    link: "https://porsche-showcase.vercel.app/",
+    github: "https://github.com/CariBosio/porsche-showcase",
+  },
+  {
+    id: "lab-5",
     title: "Abyssal Depth — Layered Typography Hero",
     tech: "React / Vite /JavaScript / CSS Moderno / GSAP / Lenis / Vercel",
     year: "2026",
@@ -147,7 +155,7 @@ export const labExperiments = [
     github: "https://github.com/CariBosio/hero-depth",
   },
   {
-    id: "lab-5",
+    id: "lab-6",
     title: "Noronha Horizon — Wave Curtain & Knockout Hero",
     tech: "React / Vite / JavaScript / CSS Moderno / SVG Mask / GSAP / Lenis / Vercel",
     year: "2026",
@@ -155,7 +163,7 @@ export const labExperiments = [
     github: "https://github.com/CariBosio/hero-other",
   },
   {
-    id: "lab-6",
+    id: "lab-7",
     title: "Bahia Editorial — Split Mask Knockout Hero",
     tech: "React / Vite / JavaScript / CSS Moderno / Mask Composite / GSAP / Vercel",
     year: "2026",
@@ -163,7 +171,7 @@ export const labExperiments = [
     github: "https://github.com/CariBosio/slide-sapiens",
   },
   {
-    id: "lab-7",
+    id: "lab-8",
     title: "Screen Capture",
     tech: "Next.js / MediaStream API / SCSS Modules / MUI",
     year: "2025",
@@ -171,7 +179,7 @@ export const labExperiments = [
     github: "https://github.com/CariBosio/screen-capture-next",
   },
   {
-    id: "lab-8",
+    id: "lab-9",
     title: "Circular Image Slider",
     tech: "JavaScript / GSAP / Vite / CSS3 / HTML5 / Vercel",
     year: "2025",
@@ -179,7 +187,7 @@ export const labExperiments = [
     github: "https://github.com/CariBosio/Circular_Image_Slider",
   },
   {
-    id: "lab-9",
+    id: "lab-10",
     title: "Christmas Scroll Powered Stroke",
     tech: "JavaScript / GSAP / Lenis / Vite / SVG / CSS3 / HTML5 / Vercel",
     year: "2025",
@@ -187,7 +195,7 @@ export const labExperiments = [
     github: "https://github.com/CariBosio/Christmas-Scroll-powered-stroke",
   },
   {
-    id: "lab-10",
+    id: "lab-11",
     title: "Fractal Glass Parallax Effect",
     tech: "JavaScript / Three.js / GLSL Shaders / Vite / CSS3 / HTML5 / Vercel",
     year: "2025",
@@ -195,7 +203,7 @@ export const labExperiments = [
     github: "https://github.com/CariBosio/Fractal_Glass_Parallax_Effect",
   },
   {
-    id: "lab-11",
+    id: "lab-12",
     title: "Carousel Background Expand",
     tech: "HTML / CSS",
     year: "2025",
