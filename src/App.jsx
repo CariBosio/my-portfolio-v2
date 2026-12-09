@@ -11,6 +11,8 @@ import Bio from "./components/Bio/Bio";
 import Marquee from "./components/Marquee/Marquee";
 import Projects from "./components/Projects/Projects";
 import Contact from "./components/Contact/Contact";
+import ResumeDossierModal from "./components/Contact/ResumeDossierModal";
+import { useLanguage } from "./context/useLanguage";
 import "./App.css";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -21,8 +23,10 @@ if (typeof window !== "undefined" && "scrollRestoration" in window.history) {
 }
 
 function App() {
+  const { language } = useLanguage();
   const [introFinished, setIntroFinished] = useState(false);
   const [lenis, setLenis] = useState(null);
+  const [isResumeOpen, setIsResumeOpen] = useState(false);
 
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
@@ -67,10 +71,7 @@ function App() {
       document.documentElement.style.overflow = "hidden";
       document.body.style.overflow = "hidden";
       lenis.stop();
-    } else {
-      window.scrollTo(0, 0);
-      lenis.scrollTo(0, { immediate: true, force: true });
-
+    } else if (!isResumeOpen) {
       document.documentElement.style.overflowY = "scroll";
       document.body.style.overflowY = "visible";
       document.documentElement.style.overflowX = "hidden";
@@ -79,20 +80,63 @@ function App() {
       lenis.start();
       ScrollTrigger.refresh();
     }
-  }, [introFinished, lenis]);
+  }, [introFinished, isResumeOpen, lenis]);
+
+  // Bloqueo de scroll y ocultamiento de Navbar al abrir el Dossier desde cualquier punto
+  useEffect(() => {
+    if (!introFinished) return;
+    const navbar = document.querySelector(".navbar");
+
+    if (isResumeOpen) {
+      document.documentElement.style.overflow = "hidden";
+      document.body.style.overflow = "hidden";
+      if (lenis) lenis.stop();
+      if (navbar) {
+        gsap.to(navbar, { autoAlpha: 0, duration: 0.3, ease: "power2.out" });
+      }
+    } else {
+      document.documentElement.style.overflowY = "scroll";
+      document.body.style.overflowY = "visible";
+      document.documentElement.style.overflowX = "hidden";
+      document.body.style.overflowX = "hidden";
+      if (navbar) {
+        gsap.to(navbar, {
+          autoAlpha: 1,
+          duration: 0.4,
+          delay: 0.2,
+          ease: "power2.out",
+        });
+      }
+      if (lenis) {
+        lenis.start();
+        ScrollTrigger.refresh();
+      }
+    }
+  }, [isResumeOpen, introFinished, lenis]);
 
   return (
     <div className="app-container">
       <SplashScreen onComplete={() => setIntroFinished(true)} />
-      <Navbar startAnimation={introFinished} lenis={lenis} />
+      <Navbar
+        startAnimation={introFinished}
+        lenis={lenis}
+        onOpenResume={() => setIsResumeOpen(true)}
+      />
 
       <main className="main-content">
         <Hero startAnimation={introFinished} />
         <Bio />
         <Marquee />
         <Projects lenis={lenis} />
-        <Contact lenis={lenis} />
+        <Contact lenis={lenis} onOpenResume={() => setIsResumeOpen(true)} />
       </main>
+
+      <ResumeDossierModal
+        key={language}
+        isOpen={isResumeOpen}
+        onClose={() => setIsResumeOpen(false)}
+        pdfUrl="/CARINA BOSIO - CV - 2026.pdf"
+      />
     </div>
   );
 }

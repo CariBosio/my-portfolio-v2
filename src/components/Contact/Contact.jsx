@@ -4,7 +4,6 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLanguage } from "../../context/useLanguage";
-import ResumeDossierModal from "./ResumeDossierModal";
 import "./Contact.scss";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -100,8 +99,8 @@ const WavyLink = ({ href, text, index, addRef, onClick }) => {
   );
 };
 
-const Contact = ({ lenis }) => {
-  const { t, language } = useLanguage();
+const Contact = ({ lenis, onOpenResume }) => {
+  const { t } = useLanguage();
 
   const containerRef = useRef(null);
   const titleRef = useRef(null);
@@ -120,7 +119,6 @@ const Contact = ({ lenis }) => {
   const easterEggRef = useRef(null);
 
   const [isExpanded, setIsExpanded] = useState(false);
-  const [isResumeOpen, setIsResumeOpen] = useState(false);
   const tlExpand = useRef(null);
 
   const addToLinksRef = (el, index) => {
@@ -129,9 +127,8 @@ const Contact = ({ lenis }) => {
 
   useEffect(() => {
     const navbar = document.querySelector(".navbar");
-    const isModalActive = isExpanded || isResumeOpen;
 
-    if (isModalActive) {
+    if (isExpanded) {
       document.documentElement.style.overflow = "hidden";
       document.body.style.overflow = "hidden";
       if (lenis) lenis.stop();
@@ -163,7 +160,7 @@ const Contact = ({ lenis }) => {
         ScrollTrigger.refresh();
       }
     }
-  }, [isExpanded, isResumeOpen, lenis]);
+  }, [isExpanded, lenis]);
 
   useGSAP(
     () => {
@@ -471,7 +468,7 @@ const Contact = ({ lenis }) => {
               text={link.text}
               href={link.href}
               addRef={addToLinksRef}
-              onClick={link.isView ? () => setIsResumeOpen(true) : undefined}
+              onClick={link.isView ? onOpenResume : undefined}
             />
           ))}
 
@@ -552,7 +549,7 @@ const Contact = ({ lenis }) => {
             href="/CARINA BOSIO - CV - 2026.pdf"
             onClick={(e) => {
               e.preventDefault();
-              setIsResumeOpen(true);
+              if (onOpenResume) onOpenResume();
             }}
             className="cv-link"
           >
@@ -560,13 +557,6 @@ const Contact = ({ lenis }) => {
           </a>
         </div>
       </footer>
-
-      <ResumeDossierModal
-        key={language}
-        isOpen={isResumeOpen}
-        onClose={() => setIsResumeOpen(false)}
-        pdfUrl="/CARINA BOSIO - CV - 2026.pdf"
-      />
     </section>
   );
 };
