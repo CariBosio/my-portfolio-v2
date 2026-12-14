@@ -394,6 +394,25 @@ const Contact = ({ lenis, onOpenResume }) => {
     };
   }, [isExpanded]);
 
+  // Cerrar overlay con tecla Escape (si el Dossier no está abierto encima)
+useEffect(() => {
+    if (!isExpanded) return;
+
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        const isDossierVisible = Boolean(
+          document.querySelector(".editorial-dossier-sheet"),
+        );
+        if (!isDossierVisible && tlExpand.current) {
+          tlExpand.current.reverse();
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isExpanded]);
+
   const handleCloseHover = () => {
     gsap.to(closeBtnRef.current, {
       rotation: 90,
@@ -482,11 +501,13 @@ const Contact = ({ lenis, onOpenResume }) => {
           ))}
 
           <button
+            type="button"
             className="close-btn"
             ref={closeBtnRef}
             onClick={handleCloseClick}
             onMouseEnter={handleCloseHover}
             onMouseLeave={handleCloseHoverOut}
+            aria-label="Cerrar menú de contacto"
           >
             <svg
               width="60"
