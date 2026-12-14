@@ -46,9 +46,11 @@ export const translations = {
     },
 
     projects: {
-      sectionTitle: "Proyectos Destacados",
+   sectionTitle: "Proyectos Destacados",
       viewLive: "Visitar",
       viewCode: "Código",
+      labTrigger: "LAB & EXP",
+      labTriggerAria: "Abrir galería de experimentos y laboratorio",
       labTag: "Archivo & Exploración",
       labTitle: "Laboratorio & Experimentos",
       labSubtitle: "Exploraciones técnicas, microinteracciones y shaders",
@@ -275,9 +277,11 @@ export const translations = {
       row2: "CLEAN CODE — INTERACTION DESIGN — GSAP — UI/UX — ",
     },
     projects: {
-      sectionTitle: "Selected Works",
+    sectionTitle: "Selected Works",
       viewLive: "Live Demo",
       viewCode: "Code",
+      labTrigger: "LAB & EXP",
+      labTriggerAria: "Open experiments and laboratory gallery",
       labTag: "Archive & Playground",
       labTitle: "Lab & Experiments",
       labSubtitle: "Technical explorations, micro-interactions and shaders",

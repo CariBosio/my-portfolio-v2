@@ -84,7 +84,7 @@ export const projectsData = [
       "Lenis Scroll",
     ],
   },
-  {
+ {
     id: 4,
     number: "04",
     tagKey: "qualityTracking",
@@ -102,11 +102,11 @@ export const projectsData = [
       "React",
       "TypeScript",
       "Vite",
-      "RAG Architecture",
-      "n8n",
-      "PostgreSQL",
-      "Telegram Bot",
-      "ONE Alura Latam",
+      "QA Traceability",
+      "Adaptive UI",
+      "Scrum Coordination",
+      "Agile Team",
+      "No Country",
     ],
   },
 ];
@@ -146,10 +146,10 @@ export const labExperiments = [
     link: "https://porsche-showcase.vercel.app/",
     github: "https://github.com/CariBosio/porsche-showcase",
   },
-  {
+{
     id: "lab-5",
     title: "Abyssal Depth — Layered Typography Hero",
-    tech: "React / Vite /JavaScript / CSS Moderno / GSAP / Lenis / Vercel",
+    tech: "React / Vite / JavaScript / CSS Moderno / GSAP / Lenis / Vercel",
     year: "2026",
     link: "https://hero-depth.vercel.app/",
     github: "https://github.com/CariBosio/hero-depth",
