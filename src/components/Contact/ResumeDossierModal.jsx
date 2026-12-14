@@ -300,6 +300,18 @@ const ResumeDossierModal = ({
       ) {
         matchedSkills.push("Node.js / REST APIs / PostgreSQL & Neon");
       }
+      if (
+        q.includes("docen") ||
+        q.includes("enseñ") ||
+        q.includes("mentor") ||
+        q.includes("teach") ||
+        q.includes("instructor") ||
+        q.includes("educa")
+      ) {
+        matchedSkills.push(
+          "Docencia & Mentoría Tech (Globant Beta Hub, UNICEF, Silver Tech +50)",
+        );
+      }
 
       const score = Math.min(96, Math.max(74, 72 + matchedSkills.length * 6));
       const skillsText =
@@ -310,8 +322,8 @@ const ResumeDossierModal = ({
       return {
         reply:
           language === "es"
-            ? `Afinidad detectada con el perfil de Carina: se alinea directamente en ${skillsText}. Su experiencia liderando arquitectura frontend en Aptugo (+2.5 años), su reconocimiento como finalista en el Hackathon ONE G10 – LATAM y su formación en Psicología aportan autonomía técnica y foco en experiencia de usuario.`
-            : `Detected alignment with Carina's profile: strong match in ${skillsText}. Her 2.5+ years leading frontend architecture at Aptugo, Hackathon ONE G10 – LATAM finalist recognition, and Psychology degree bring technical ownership and user-centric execution.`,
+            ? `Afinidad detectada con el perfil de Carina: se alinea directamente en ${skillsText}. Su experiencia liderando arquitectura frontend y docencia en Aptugo (+2.5 años), su reconocimiento como finalista en el Hackathon ONE G10 – LATAM y su formación en Psicología aportan autonomía técnica y foco en experiencia de usuario.`
+            : `Detected alignment with Carina's profile: strong match in ${skillsText}. Her 2.5+ years leading frontend architecture and teaching at Aptugo, Hackathon ONE G10 – LATAM finalist recognition, and Psychology degree bring technical ownership and user-centric execution.`,
         sources: ["experience", "stack"],
         matchScore: score,
       };
@@ -363,7 +375,15 @@ const ResumeDossierModal = ({
       q.includes("quality") ||
       q.includes("lider") ||
       q.includes("lead") ||
-      q.includes("trabajo")
+      q.includes("trabajo") ||
+      q.includes("clase") ||
+      q.includes("docen") ||
+      q.includes("enseñ") ||
+      q.includes("teach") ||
+      q.includes("instructor") ||
+      q.includes("unicef") ||
+      q.includes("globant") ||
+      q.includes("silver")
     ) {
       return { reply: kb.experience, sources: ["experience"] };
     }

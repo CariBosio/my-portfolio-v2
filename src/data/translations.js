@@ -46,7 +46,7 @@ export const translations = {
     },
 
     projects: {
-   sectionTitle: "Proyectos Destacados",
+      sectionTitle: "Proyectos Destacados",
       viewLive: "Visitar",
       viewCode: "Código",
       labTrigger: "LAB & EXP",
@@ -193,12 +193,14 @@ export const translations = {
           ],
         },
         {
-          role: "Frontend Developer & Project Leader",
+          role: "Frontend Developer, Project Leader & Tech Instructor",
           company: "Aptugo — Remoto",
           period: "Jun 2023 – Dic 2025",
           highlights: [
             "Liderazgo técnico frontend en plataformas institucionales y sistemas de gestión/reservas (Mental Test Lab, CAIM, TipTravel).",
+            "Consumo de APIs REST complejas en tiempo real, refactorización para escalabilidad y optimización de performance.",
             "Diseño de bibliotecas de componentes reutilizables en React, code reviews y mentoría bajo estándares Clean Code.",
+            "Docencia y mentoría tecnológica en programas de impacto social (Beta Hub de Globant, Oportunidades Únicas de UNICEF en escuelas rurales mediadas por TIC de Salta y Silver Tech +50), enseñando desarrollo web (HTML, CSS y herramientas visuales) para la creación de sus primeras páginas web.",
           ],
         },
         {
@@ -227,17 +229,17 @@ export const translations = {
         ],
         knowledgeBase: {
           psychologyAndCode:
-            "Carina es Licenciada en Psicología (UNC) y Frontend Engineer. Aplica principios cognitivos y análisis conductual para reducir la fricción en interfaces, diseñar flujos intuitivos y liderar equipos ágiles con comunicación asertiva.",
+            "Carina es Licenciada en Psicología (UNC) y Frontend Engineer. Aplica principios cognitivos y análisis conductual para reducir la fricción en interfaces, diseñar flujos intuitivos, liderar equipos ágiles y facilitar procesos de aprendizaje técnico.",
           aiAndRag:
             "En 2026 obtuvo las certificaciones Oracle Cloud (OCI) AI Foundations Associate y Google AI Professional Certificate, y fue finalista del Hackathon ONE G10 – LATAM (Oracle / Alura / No Country). Aplicó arquitecturas RAG y agentes en NuevaMente (suite B2B con LangGraph y OCI), Mentis AI y World Scroll (con Google Gemini y Neon PostgreSQL).",
           techStack:
             "Su núcleo técnico es React 18, TypeScript, JavaScript (ES6+), Redux Toolkit y animaciones de alto rendimiento con GSAP y Lenis. En backend e integración trabaja con Node.js, Express, APIs REST, PostgreSQL / Neon y Prisma.",
           experience:
-            "Lideró desarrollos frontend durante más de 2 años y medio en Aptugo (2023–2025) creando sistemas de componentes escalables y haciendo code reviews. Además coordinó células Scrum en No Country (QualityTrack) y desarrolla soluciones IA independientes.",
+            "Lideró desarrollos frontend durante más de 2 años y medio en Aptugo (2023–2025) creando sistemas de componentes escalables y haciendo code reviews. Además, se desempeñó como docente y mentora enseñando HTML, CSS y desarrollo web a jóvenes (Beta Hub de Globant), estudiantes secundarios de escuelas rurales mediadas por TIC de Salta (Oportunidades Únicas de UNICEF) y adultos mayores (+50 en Silver Tech). También coordinó células Scrum en No Country (QualityTrack).",
           availability:
-            "Reside en Córdoba, Argentina (UTC-3), con disponibilidad para roles remotos o proyectos freelance/contract. Habla español nativo e inglés B1 para lectura técnica y colaboración profesional.",
+            "Reside en Córdoba, Argentina (UTC-3), con disponibilidad para roles remotos, proyectos freelance/contract o posiciones de mentoría y formación técnica. Habla español nativo e inglés B1 para lectura técnica y colaboración profesional.",
           fallback:
-            "Carina es Frontend Engineer especializada en React, TypeScript e Inteligencia Artificial, con título de grado en Psicología (UNC) y certificaciones oficiales de Oracle y Google en IA (2026). Probá con alguna de las preguntas sugeridas abajo para ver detalles específicos.",
+            "Carina es Frontend Engineer especializada en React, TypeScript e Inteligencia Artificial, con título de grado en Psicología (UNC), experiencia docente en tecnología y certificaciones oficiales de Oracle y Google en IA (2026). Probá con alguna de las preguntas sugeridas abajo para ver detalles específicos.",
         },
       },
     },
@@ -277,7 +279,7 @@ export const translations = {
       row2: "CLEAN CODE — INTERACTION DESIGN — GSAP — UI/UX — ",
     },
     projects: {
-    sectionTitle: "Selected Works",
+      sectionTitle: "Selected Works",
       viewLive: "Live Demo",
       viewCode: "Code",
       labTrigger: "LAB & EXP",
@@ -423,12 +425,14 @@ export const translations = {
           ],
         },
         {
-          role: "Frontend Developer & Project Leader",
+          role: "Frontend Developer, Project Leader & Tech Instructor",
           company: "Aptugo — Remote",
           period: "Jun 2023 – Dec 2025",
           highlights: [
             "Led frontend architecture for institutional and booking platforms (Mental Test Lab, CAIM, TipTravel).",
+            "Consumed complex real-time REST APIs, refactoring legacy codebases for scalability and performance optimization.",
             "Designed reusable React component libraries, conducted code reviews, and mentored developers under Clean Code standards.",
+            "Tech Instructor & Mentor in social impact programs (Globant Beta Hub, UNICEF 'Oportunidades Únicas' for ICT-mediated rural high schools in Salta, and Silver Tech 50+), teaching HTML, CSS, and web creation tools so students could build their first websites.",
           ],
         },
         {
@@ -457,17 +461,17 @@ export const translations = {
         ],
         knowledgeBase: {
           psychologyAndCode:
-            "Carina holds a Bachelor's degree in Psychology (UNC) alongside her Frontend Engineering career. She applies cognitive principles and behavioral analysis to minimize UI friction, craft intuitive user journeys, and lead agile teams effectively.",
+            "Carina holds a Bachelor's degree in Psychology (UNC) alongside her Frontend Engineering career. She applies cognitive principles and behavioral analysis to minimize UI friction, craft intuitive user journeys, lead agile teams, and facilitate technical learning.",
           aiAndRag:
             "In 2026, she earned both the Oracle Cloud (OCI) AI Foundations Associate certification and the Google AI Professional Certificate, and was a finalist at Hackathon ONE G10 – LATAM (Oracle / Alura / No Country). She built RAG and agentic workflows in NuevaMente (B2B suite with LangGraph & OCI), Mentis AI, and World Scroll (Google Gemini & Neon PostgreSQL).",
           techStack:
             "Her core stack centers on React 18, TypeScript, JavaScript (ES6+), Redux Toolkit, and 60fps creative motion with GSAP and Lenis. On the backend and integration side, she works with Node.js, Express, REST APIs, PostgreSQL / Neon, and Prisma.",
           experience:
-            "She led frontend development for over 2.5 years at Aptugo (2023–2025), building scalable component systems and leading code reviews. She also coordinated Scrum teams at No Country (QualityTrack) and builds independent AI-driven products.",
+            "She led frontend development for over 2.5 years at Aptugo (2023–2025), building scalable component systems and leading code reviews. She also taught HTML, CSS, and web development to youth (Globant Beta Hub), students in rural secondary schools in Salta that utilize ICTs (UNICEF), and 50+ learners (Silver Tech). Additionally, she coordinated Scrum teams at No Country (QualityTrack).",
           availability:
-            "Based in Córdoba, Argentina (UTC-3), available for remote roles or contract/freelance collaborations. Native Spanish speaker with B1 English proficiency for technical documentation and team collaboration.",
+            "Based in Córdoba, Argentina (UTC-3), available for remote roles, contract/freelance collaborations, or tech instruction/mentorship. Native Spanish speaker with B1 English proficiency for technical documentation and team collaboration.",
           fallback:
-            "Carina is a Frontend Engineer specializing in React, TypeScript, and Generative AI, holding a Psychology degree (UNC) and official 2026 AI certifications from Oracle and Google. Try one of the quick prompt pills below for deeper details.",
+            "Carina is a Frontend Engineer specializing in React, TypeScript, and Generative AI, holding a Psychology degree (UNC), tech teaching experience, and official 2026 AI certifications from Oracle and Google. Try one of the quick prompt pills below for deeper details.",
         },
       },
     },
