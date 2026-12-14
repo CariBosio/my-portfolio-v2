@@ -71,7 +71,7 @@ const Hero = ({ startAnimation }) => {
     const images = [];
     const frameObj = { frame: 0 };
 
-  const render = () => {
+    const render = () => {
       const img = images[Math.round(frameObj.frame)];
       if (!img || !img.complete || img.naturalWidth === 0) return;
 
@@ -93,7 +93,7 @@ const Hero = ({ startAnimation }) => {
         drawWidth = cHeight * imgRatio;
         drawHeight = cHeight;
         // En móvil/tablet vertical (<= 900px), corremos el eje óptico al 56% para centrar el rostro
-      const focusX = window.innerWidth <= 900 ? 0.465 : 0.5;
+        const focusX = window.innerWidth <= 900 ? 0.465 : 0.5;
         offsetX = (cWidth - drawWidth) * focusX;
         offsetY = 0;
       }
@@ -136,31 +136,52 @@ const Hero = ({ startAnimation }) => {
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
 
-      const splitTitle = new SplitText(titleRef.current, { type: "chars" });
-      const splitSubtitle = new SplitText(subtitleRef.current, { type: "words" });
-
-      const tl = gsap.timeline({
-        paused: true,
-        defaults: { ease: "power3.out" },
-        onComplete: () => {
-          hasAnimatedOnce.current = true;
-          splitTitle.revert();
-          splitSubtitle.revert();
-          gsap.set([titleRef.current, subtitleRef.current], {
-            clearProps: "filter,transform",
-          });
-        },
-      });
-
-      introTimeline.current = tl;
-
       mm.add(
         {
           isMobile: "(max-width: 900px)",
           isDesktop: "(min-width: 901px)",
+          reduceMotion: "(prefers-reduced-motion: reduce)",
         },
         (context) => {
-          const { isMobile } = context.conditions;
+          const { isMobile, reduceMotion } = context.conditions;
+
+          if (reduceMotion) {
+            hasAnimatedOnce.current = true;
+            gsap.set(".hero-image-container", {
+              width: isMobile ? "100%" : "50%",
+            });
+            gsap.set(
+              [titleRef.current, subtitleRef.current, ".scroll-indicator"],
+              {
+                autoAlpha: 1,
+                y: 0,
+                clearProps: "filter,transform",
+              },
+            );
+            updateCanvasSize();
+            render();
+            return;
+          }
+
+          const splitTitle = new SplitText(titleRef.current, { type: "chars" });
+          const splitSubtitle = new SplitText(subtitleRef.current, {
+            type: "words",
+          });
+
+          const tl = gsap.timeline({
+            paused: true,
+            defaults: { ease: "power3.out" },
+            onComplete: () => {
+              hasAnimatedOnce.current = true;
+              splitTitle.revert();
+              splitSubtitle.revert();
+              gsap.set([titleRef.current, subtitleRef.current], {
+                clearProps: "filter,transform",
+              });
+            },
+          });
+
+          introTimeline.current = tl;
 
           tl.fromTo(
             ".particles-bg",
@@ -261,33 +282,43 @@ const Hero = ({ startAnimation }) => {
     );
   }, [language]);
 
+  const prefersReducedMotion =
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
   return (
     <section id="home" className="hero-section" ref={comp}>
-      <Particles
-        id="tsparticles"
-        init={particlesInit}
-        options={particlesConfig}
-        className="particles-bg"
-      />
-
-      <div className="hero-image-container">
+      {!prefersReducedMotion && (
+        <Particles
+          id="tsparticles"
+          init={particlesInit}
+          options={particlesConfig}
+          className="particles-bg"
+          aria-hidden="true"
+        />
+      )}
+      <div className="hero-image-container" aria-hidden="true">
         <canvas ref={canvasRef} className="hero-canvas" />
       </div>
 
       <div className="hero-content">
         <div className="title-wrapper">
-          <h1 className="hero-title" ref={titleRef}>
+          <h1 className="hero-title" ref={titleRef} aria-label={t.hero.title}>
             {t.hero.title}
           </h1>
         </div>
         <div className="subtitle-wrapper">
-          <p className="hero-subtitle" ref={subtitleRef}>
+          <p
+            className="hero-subtitle"
+            ref={subtitleRef}
+            aria-label={t.hero.subtitle}
+          >
             {t.hero.subtitle}
           </p>
         </div>
       </div>
 
-      <div className="scroll-indicator">
+      <div className="scroll-indicator" aria-hidden="true">
         <span>{t.hero.scroll}</span>
         <div className="mouse">
           <div className="chevron"></div>

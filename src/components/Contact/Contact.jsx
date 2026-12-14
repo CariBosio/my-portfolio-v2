@@ -66,6 +66,7 @@ const WavyLink = ({ href, text, index, addRef, onClick }) => {
       target={onClick ? undefined : "_blank"}
       rel={onClick ? undefined : "noopener noreferrer"}
       onClick={handleLinkClick}
+      aria-label={text}
       className="big-link wavy-link"
       ref={(el) => {
         linkRef.current = el;
@@ -74,6 +75,7 @@ const WavyLink = ({ href, text, index, addRef, onClick }) => {
     >
       <div
         className="text-wrapper"
+        aria-hidden="true"
         style={{ position: "relative", overflow: "hidden", display: "flex" }}
       >
         <span className="visible">
@@ -85,7 +87,6 @@ const WavyLink = ({ href, text, index, addRef, onClick }) => {
         </span>
         <span
           className="hidden"
-          aria-hidden="true"
           style={{ position: "absolute", top: 0, left: 0, width: "100%" }}
         >
           {text.split("").map((char, i) => (
@@ -203,8 +204,10 @@ const Contact = ({ lenis, onOpenResume }) => {
         );
 
       const footer = microFooterRef.current;
-      const onFooterEnter = () => gsap.to(footer, { opacity: 1, duration: 0.3 });
-      const onFooterLeave = () => gsap.to(footer, { opacity: 0.4, duration: 0.3 });
+      const onFooterEnter = () =>
+        gsap.to(footer, { opacity: 1, duration: 0.3 });
+      const onFooterLeave = () =>
+        gsap.to(footer, { opacity: 0.4, duration: 0.3 });
 
       if (footer) {
         footer.addEventListener("mouseenter", onFooterEnter);
@@ -236,7 +239,13 @@ const Contact = ({ lenis, onOpenResume }) => {
         })
         .to(
           btnRef.current,
-          { autoAlpha: 0, scale: 0.5, y: -50, duration: 0.4, ease: "power2.in" },
+          {
+            autoAlpha: 0,
+            scale: 0.5,
+            y: -50,
+            duration: 0.4,
+            ease: "power2.in",
+          },
           "<",
         )
         .to(
@@ -532,7 +541,7 @@ const Contact = ({ lenis, onOpenResume }) => {
           <a
             href="https://www.linkedin.com/in/carina-susana-bosio-73621215b/"
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
           >
             LinkedIn
           </a>
@@ -540,7 +549,7 @@ const Contact = ({ lenis, onOpenResume }) => {
           <a
             href="https://github.com/CariBosio"
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
           >
             GitHub
           </a>
