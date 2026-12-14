@@ -9,14 +9,14 @@ import "./Navbar.scss";
 
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
 
-const Navbar = ({ startAnimation, lenis, onOpenResume }) => {
+const Navbar = ({ startAnimation, lenis, onOpenResume, onOpenContact }) => {
   const { t, language } = useLanguage();
   const navRef = useRef(null);
   const linksRef = useRef(null);
   const langDesktopRef = useRef(null);
   const burgerRef = useRef(null);
   const menuRef = useRef(null);
-  const dossierPillRef = useRef(null);
+  const contactPillRef = useRef(null);
 
   const menuTl = useRef(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -28,8 +28,6 @@ const Navbar = ({ startAnimation, lenis, onOpenResume }) => {
     typeof window !== "undefined" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const dossierPillLabel =
-    language === "es" ? "Dossier // IA" : "Dossier // AI";
   const dossierCardKicker =
     language === "es"
       ? "// EXPEDIENTE INTERACTIVO • COPILOTO RAG"
@@ -62,9 +60,9 @@ const Navbar = ({ startAnimation, lenis, onOpenResume }) => {
     );
   }, [startAnimation]);
 
-  // --- MICRO-INTERACCIÓN MAGNÉTICA EN LA PILL DEL DOSSIER ---
+  // --- MICRO-INTERACCIÓN MAGNÉTICA EN LA PILL DE CONTACTO ---
   useLayoutEffect(() => {
-    const pill = dossierPillRef.current;
+    const pill = contactPillRef.current;
     if (!pill || prefersReducedMotion()) return;
 
     const xTo = gsap.quickTo(pill, "x", { duration: 0.45, ease: "power3.out" });
@@ -156,10 +154,21 @@ const Navbar = ({ startAnimation, lenis, onOpenResume }) => {
     });
   };
 
-  const handleNavKeyDown = (e, id) => {
+  const handleNavKeyDown = (e, action) => {
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      scrollToSection(id);
+      action();
+    }
+  };
+
+  const handleOpenContact = (fromOverlay = false) => {
+    if (fromOverlay) {
+      setIsMenuOpen(false);
+      setTimeout(() => {
+        if (onOpenContact) onOpenContact();
+      }, 180);
+    } else if (onOpenContact) {
+      onOpenContact();
     }
   };
 
@@ -302,7 +311,7 @@ const Navbar = ({ startAnimation, lenis, onOpenResume }) => {
             autoAlpha: 0,
             display: "none",
           });
-          gsap.set(dossierPillRef.current, { marginRight: 0 });
+          gsap.set(contactPillRef.current, { marginRight: 0 });
           gsap.set(burgerRef.current, {
             autoAlpha: 1,
             x: 0,
@@ -316,7 +325,7 @@ const Navbar = ({ startAnimation, lenis, onOpenResume }) => {
             display: "flex",
             x: 0,
           });
-          gsap.set(dossierPillRef.current, { marginRight: 0 });
+          gsap.set(contactPillRef.current, { marginRight: 0 });
           gsap.set(burgerRef.current, {
             autoAlpha: 0,
             x: 20,
@@ -337,7 +346,7 @@ const Navbar = ({ startAnimation, lenis, onOpenResume }) => {
             },
           });
 
-          tl.to([linksRef.current, langDesktopRef.current], {
+         tl.to(linksRef.current, {
             autoAlpha: 0,
             x: 35,
             pointerEvents: "none",
@@ -345,9 +354,22 @@ const Navbar = ({ startAnimation, lenis, onOpenResume }) => {
             ease: "power1.in",
           })
             .to(
-              dossierPillRef.current,
+              langDesktopRef.current,
               {
-                marginRight: 52,
+                autoAlpha: 0,
+                width: 0,
+                marginLeft: -24,
+                overflow: "hidden",
+                pointerEvents: "none",
+                duration: 0.5,
+                ease: "power2.inOut",
+              },
+              "<",
+            )
+            .to(
+              contactPillRef.current,
+              {
+                marginRight: 46,
                 duration: 0.5,
                 ease: "power2.inOut",
               },
@@ -382,10 +404,10 @@ const Navbar = ({ startAnimation, lenis, onOpenResume }) => {
       ? "Abrir menú de navegación"
       : "Open navigation menu";
 
-  const dossierPillAria =
+  const contactPillAria =
     language === "es"
-      ? "Abrir Dossier Ejecutivo y asistente Carina AI"
-      : "Open Executive Dossier and Carina AI assistant";
+      ? "Abrir canales de contacto directo y currículum"
+      : "Open direct contact channels and resume";
 
   return (
     <>
@@ -404,7 +426,9 @@ const Navbar = ({ startAnimation, lenis, onOpenResume }) => {
               role="button"
               tabIndex={0}
               onClick={() => scrollToSection("home")}
-              onKeyDown={(e) => handleNavKeyDown(e, "home")}
+              onKeyDown={(e) =>
+                handleNavKeyDown(e, () => scrollToSection("home"))
+              }
             >
               {t.nav.home}
             </li>
@@ -412,7 +436,9 @@ const Navbar = ({ startAnimation, lenis, onOpenResume }) => {
               role="button"
               tabIndex={0}
               onClick={() => scrollToSection("about")}
-              onKeyDown={(e) => handleNavKeyDown(e, "about")}
+              onKeyDown={(e) =>
+                handleNavKeyDown(e, () => scrollToSection("about"))
+              }
             >
               {t.nav.bio}
             </li>
@@ -420,36 +446,30 @@ const Navbar = ({ startAnimation, lenis, onOpenResume }) => {
               role="button"
               tabIndex={0}
               onClick={() => scrollToSection("projects")}
-              onKeyDown={(e) => handleNavKeyDown(e, "projects")}
+              onKeyDown={(e) =>
+                handleNavKeyDown(e, () => scrollToSection("projects"))
+              }
             >
               {t.nav.projects}
             </li>
-            <li
-              role="button"
-              tabIndex={0}
-              onClick={() => scrollToSection("contact")}
-              onKeyDown={(e) => handleNavKeyDown(e, "contact")}
-            >
-              {t.nav.contact}
-            </li>
           </ul>
 
-          {/* CÁPSULA PERSISTENTE (ANTES DE ES/EN EN DESKTOP Y JUNTO A HAMBURGUESA AL SCROLLEAR) */}
+          {/* CÁPSULA PERSISTENTE DE CONTACTO (SIEMPRE VISIBLE EN DESKTOP Y MÓVIL) */}
           <button
             type="button"
-            ref={dossierPillRef}
+            ref={contactPillRef}
             className="nav-dossier-pill"
-            onClick={() => handleOpenDossier(isMenuOpen)}
-            aria-label={dossierPillAria}
+            onClick={() => handleOpenContact(isMenuOpen)}
+            aria-label={contactPillAria}
           >
             <span className="pill-dot" aria-hidden="true" />
-            <span>{dossierPillLabel}</span>
+            <span>{t.nav.contact}</span>
             <span className="pill-arrow" aria-hidden="true">
               ↗
             </span>
           </button>
 
-          {/* SELECTOR DE IDIOMA EN DESKTOP (A LA DERECHA DE LA CÁPSULA DOSSIER) */}
+          {/* SELECTOR DE IDIOMA EN DESKTOP */}
           <div className="desktop-lang-slot" ref={langDesktopRef}>
             <LanguageToggle />
           </div>
@@ -485,7 +505,9 @@ const Navbar = ({ startAnimation, lenis, onOpenResume }) => {
                 role="button"
                 tabIndex={isMenuOpen ? 0 : -1}
                 onClick={() => scrollToSection("home")}
-                onKeyDown={(e) => handleNavKeyDown(e, "home")}
+                onKeyDown={(e) =>
+                  handleNavKeyDown(e, () => scrollToSection("home"))
+                }
               >
                 <span className="number">01</span>
                 <span className="link-text">{t.nav.home}</span>
@@ -495,7 +517,9 @@ const Navbar = ({ startAnimation, lenis, onOpenResume }) => {
                 role="button"
                 tabIndex={isMenuOpen ? 0 : -1}
                 onClick={() => scrollToSection("about")}
-                onKeyDown={(e) => handleNavKeyDown(e, "about")}
+                onKeyDown={(e) =>
+                  handleNavKeyDown(e, () => scrollToSection("about"))
+                }
               >
                 <span className="number">02</span>
                 <span className="link-text">{t.nav.bio}</span>
@@ -505,7 +529,9 @@ const Navbar = ({ startAnimation, lenis, onOpenResume }) => {
                 role="button"
                 tabIndex={isMenuOpen ? 0 : -1}
                 onClick={() => scrollToSection("projects")}
-                onKeyDown={(e) => handleNavKeyDown(e, "projects")}
+                onKeyDown={(e) =>
+                  handleNavKeyDown(e, () => scrollToSection("projects"))
+                }
               >
                 <span className="number">03</span>
                 <span className="link-text">{t.nav.projects}</span>
@@ -514,8 +540,10 @@ const Navbar = ({ startAnimation, lenis, onOpenResume }) => {
                 className="menu-link-item"
                 role="button"
                 tabIndex={isMenuOpen ? 0 : -1}
-                onClick={() => scrollToSection("contact")}
-                onKeyDown={(e) => handleNavKeyDown(e, "contact")}
+                onClick={() => handleOpenContact(true)}
+                onKeyDown={(e) =>
+                  handleNavKeyDown(e, () => handleOpenContact(true))
+                }
               >
                 <span className="number">04</span>
                 <span className="link-text">{t.nav.contact}</span>

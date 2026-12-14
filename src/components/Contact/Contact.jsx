@@ -1,5 +1,5 @@
 // src/components/Contact/Contact.jsx
-import React, { useRef, useEffect, useState } from "react";
+import React, { useRef, useEffect } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -13,6 +13,11 @@ const WavyLink = ({ href, text, index, addRef, onClick }) => {
 
   useGSAP(
     () => {
+      const prefersReduced = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      if (prefersReduced) return;
+
       const visibleChars = linkRef.current.querySelectorAll(".visible .char");
       const hiddenChars = linkRef.current.querySelectorAll(".hidden .char");
 
@@ -100,15 +105,15 @@ const WavyLink = ({ href, text, index, addRef, onClick }) => {
   );
 };
 
-const Contact = ({ lenis, onOpenResume }) => {
-  const { t } = useLanguage();
+const Contact = ({ lenis, isOpen, onOpen, onClose, onOpenResume }) => {
+  const { t, language } = useLanguage();
 
   const containerRef = useRef(null);
   const titleRef = useRef(null);
   const btnRef = useRef(null);
   const btnTextRef = useRef(null);
 
-  const expanderRef = useRef(null);
+  const overlayBackdropRef = useRef(null);
   const overlayRef = useRef(null);
   const bigLinksRef = useRef([]);
 
@@ -119,8 +124,16 @@ const Contact = ({ lenis, onOpenResume }) => {
   const microFooterRef = useRef(null);
   const easterEggRef = useRef(null);
 
-  const [isExpanded, setIsExpanded] = useState(false);
   const tlExpand = useRef(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  const prefersReducedMotion = () =>
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const addToLinksRef = (el, index) => {
     if (el) bigLinksRef.current[index] = el;
@@ -129,7 +142,7 @@ const Contact = ({ lenis, onOpenResume }) => {
   useEffect(() => {
     const navbar = document.querySelector(".navbar");
 
-    if (isExpanded) {
+    if (isOpen) {
       document.documentElement.style.overflow = "hidden";
       document.body.style.overflow = "hidden";
       if (lenis) lenis.stop();
@@ -142,72 +155,83 @@ const Contact = ({ lenis, onOpenResume }) => {
         });
       }
     } else {
-      document.documentElement.style.overflowY = "scroll";
-      document.body.style.overflowY = "visible";
-      document.documentElement.style.overflowX = "hidden";
-      document.body.style.overflowX = "hidden";
+      const isDossierOpen = Boolean(
+        document.querySelector(".editorial-dossier-sheet"),
+      );
+      if (!isDossierOpen) {
+        document.documentElement.style.overflowY = "scroll";
+        document.body.style.overflowY = "visible";
+        document.documentElement.style.overflowX = "hidden";
+        document.body.style.overflowX = "hidden";
 
-      if (navbar) {
-        gsap.to(navbar, {
-          autoAlpha: 1,
-          duration: 0.4,
-          delay: 0.2,
-          ease: "power2.out",
-        });
-      }
+        if (navbar) {
+          gsap.to(navbar, {
+            autoAlpha: 1,
+            duration: 0.4,
+            delay: 0.2,
+            ease: "power2.out",
+          });
+        }
 
-      if (lenis) {
-        lenis.start();
-        ScrollTrigger.refresh();
+        if (lenis) {
+          lenis.start();
+          ScrollTrigger.refresh();
+        }
       }
     }
-  }, [isExpanded, lenis]);
+  }, [isOpen, lenis]);
 
   useGSAP(
     () => {
-      const tlEntry = gsap.timeline({
-        scrollTrigger: {
-          trigger: containerRef.current,
-          start: "top 70%",
-          toggleActions: "play none none reverse",
-        },
-      });
+      const reduced = prefersReducedMotion();
 
-      tlEntry
-        .from(".contact-title-line", {
-          y: 150,
-          skewY: 7,
-          opacity: 0,
-          duration: 1.5,
-          stagger: 0.1,
-          ease: "power4.out",
-        })
-        .from(
-          btnRef.current,
-          {
-            scale: 0,
+      if (reduced) {
+        gsap.set(microFooterRef.current, { opacity: 0.7 });
+      } else {
+        const tlEntry = gsap.timeline({
+          scrollTrigger: {
+            trigger: containerRef.current,
+            start: "top 70%",
+            toggleActions: "play none none reverse",
+          },
+        });
+
+        tlEntry
+          .from(".contact-title-line", {
+            y: 150,
+            skewY: 7,
             opacity: 0,
-            duration: 1,
-            ease: "elastic.out(1, 0.5)",
-          },
-          "-=0.7",
-        )
-        .fromTo(
-          microFooterRef.current,
-          { opacity: 0 },
-          {
-            opacity: 0.4,
-            duration: 1.2,
-            ease: "power2.inOut",
-          },
-          ">+=0.2",
-        );
+            duration: 1.5,
+            stagger: 0.1,
+            ease: "power4.out",
+          })
+          .from(
+            btnRef.current,
+            {
+              scale: 0,
+              opacity: 0,
+              duration: 1,
+              ease: "elastic.out(1, 0.5)",
+            },
+            "-=0.7",
+          )
+          .fromTo(
+            microFooterRef.current,
+            { opacity: 0 },
+            {
+              opacity: 0.4,
+              duration: 1.2,
+              ease: "power2.inOut",
+            },
+            ">+=0.2",
+          );
+      }
 
       const footer = microFooterRef.current;
       const onFooterEnter = () =>
         gsap.to(footer, { opacity: 1, duration: 0.3 });
       const onFooterLeave = () =>
-        gsap.to(footer, { opacity: 0.4, duration: 0.3 });
+        gsap.to(footer, { opacity: reduced ? 0.7 : 0.4, duration: 0.3 });
 
       if (footer) {
         footer.addEventListener("mouseenter", onFooterEnter);
@@ -216,10 +240,16 @@ const Contact = ({ lenis, onOpenResume }) => {
 
       tlExpand.current = gsap.timeline({
         paused: true,
-        onReverseComplete: () => setIsExpanded(false),
+        onReverseComplete: () => {
+          if (onCloseRef.current) onCloseRef.current();
+        },
       });
 
       tlExpand.current
+        .set(overlayRef.current, {
+          autoAlpha: 1,
+          pointerEvents: "all",
+        })
         .set(closeCircleRef.current, {
           strokeDasharray: 176,
           strokeDashoffset: 176,
@@ -230,53 +260,45 @@ const Contact = ({ lenis, onOpenResume }) => {
           strokeDashoffset: 30,
         })
         .set(closeBtnRef.current, { autoAlpha: 1 })
-        .to([titleRef.current, microFooterRef.current], {
-          y: -50,
-          opacity: 0,
-          duration: 0.4,
-          ease: "power2.in",
-          stagger: 0.05,
-        })
-        .to(
-          btnRef.current,
+        .fromTo(
+          overlayBackdropRef.current,
+          { clipPath: "circle(0% at 92% 40px)" },
           {
-            autoAlpha: 0,
-            scale: 0.5,
-            y: -50,
-            duration: 0.4,
-            ease: "power2.in",
+            clipPath: "circle(150% at 92% 40px)",
+            duration: 0.85,
+            ease: "expo.inOut",
           },
-          "<",
+          0,
         )
-        .to(
-          expanderRef.current,
-          { scale: 100, duration: 1.2, ease: "expo.inOut" },
-          "-=0.2",
-        )
-        .set(overlayRef.current, { pointerEvents: "all" }, "<")
         .fromTo(
           bigLinksRef.current.filter(Boolean),
-          { y: 100, opacity: 0 },
-          { y: 0, opacity: 1, duration: 1, stagger: 0.1, ease: "power4.out" },
-          "-=0.5",
+          { y: 70, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.8,
+            stagger: 0.08,
+            ease: "power4.out",
+          },
+          "-=0.45",
         )
         .to(
           closeCircleRef.current,
-          { strokeDashoffset: 0, duration: 0.5, ease: "power2.out" },
-          ">",
+          { strokeDashoffset: 0, duration: 0.45, ease: "power2.out" },
+          "-=0.35",
         )
         .to(
           closeCircleRef.current,
-          { fill: "var(--accent-color)", duration: 0.4, ease: "power2.in" },
+          { fill: "var(--accent-color)", duration: 0.35, ease: "power2.in" },
           "-=0.2",
         )
         .to(
           [closeX1Ref.current, closeX2Ref.current],
           {
             strokeDashoffset: 0,
-            duration: 0.4,
+            duration: 0.35,
             ease: "back.out(1.5)",
-            stagger: 0.1,
+            stagger: 0.08,
           },
           "-=0.1",
         );
@@ -291,8 +313,8 @@ const Contact = ({ lenis, onOpenResume }) => {
         isSloganShown = true;
         gsap.to(wrapper, {
           y: -20,
-          skewY: -2,
-          duration: 0.6,
+          skewY: reduced ? 0 : -2,
+          duration: reduced ? 0.2 : 0.6,
           ease: "power4.out",
           overwrite: true,
           onComplete: () => gsap.to(wrapper, { skewY: 0, duration: 0.3 }),
@@ -304,8 +326,8 @@ const Contact = ({ lenis, onOpenResume }) => {
         isSloganShown = false;
         gsap.to(wrapper, {
           y: 0,
-          skewY: 2,
-          duration: 0.6,
+          skewY: reduced ? 0 : 2,
+          duration: reduced ? 0.2 : 0.6,
           ease: "power4.out",
           overwrite: true,
           onComplete: () => gsap.to(wrapper, { skewY: 0, duration: 0.3 }),
@@ -350,18 +372,37 @@ const Contact = ({ lenis, onOpenResume }) => {
     { scope: containerRef },
   );
 
+  // Sincroniza apertura/cierre del telón global con la prop `isOpen`
   useEffect(() => {
-    if (isExpanded) return;
+    if (!tlExpand.current) return;
+
+    if (prefersReducedMotion()) {
+      tlExpand.current.progress(isOpen ? 1 : 0);
+      if (!isOpen && overlayRef.current) {
+        gsap.set(overlayRef.current, { autoAlpha: 0, pointerEvents: "none" });
+      }
+      return;
+    }
+
+    if (isOpen) {
+      tlExpand.current.play();
+    } else if (tlExpand.current.progress() > 0) {
+      tlExpand.current.reverse();
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (isOpen || prefersReducedMotion()) return;
     const btn = btnRef.current;
     const text = btnTextRef.current;
-    const expander = expanderRef.current;
+    if (!btn || !text) return;
 
     const moveButton = (e) => {
       const { clientX, clientY } = e;
       const { left, top, width, height } = btn.getBoundingClientRect();
       const x = clientX - (left + width / 2);
       const y = clientY - (top + height / 2);
-      gsap.to([btn, expander], {
+      gsap.to(btn, {
         x: x * 0.3,
         y: y * 0.3,
         rotation: x * 0.05,
@@ -377,7 +418,7 @@ const Contact = ({ lenis, onOpenResume }) => {
     };
 
     const resetButton = () => {
-      gsap.to([btn, expander, text], {
+      gsap.to([btn, text], {
         x: 0,
         y: 0,
         rotation: 0,
@@ -392,28 +433,39 @@ const Contact = ({ lenis, onOpenResume }) => {
       btn.removeEventListener("mousemove", moveButton);
       btn.removeEventListener("mouseleave", resetButton);
     };
-  }, [isExpanded]);
+  }, [isOpen]);
+
+  const handleCloseRequest = () => {
+    if (prefersReducedMotion()) {
+      if (onCloseRef.current) onCloseRef.current();
+      return;
+    }
+    if (tlExpand.current) {
+      tlExpand.current.reverse();
+    }
+  };
 
   // Cerrar overlay con tecla Escape (si el Dossier no está abierto encima)
-useEffect(() => {
-    if (!isExpanded) return;
+  useEffect(() => {
+    if (!isOpen) return;
 
     const handleKeyDown = (e) => {
       if (e.key === "Escape") {
         const isDossierVisible = Boolean(
           document.querySelector(".editorial-dossier-sheet"),
         );
-        if (!isDossierVisible && tlExpand.current) {
-          tlExpand.current.reverse();
+        if (!isDossierVisible) {
+          handleCloseRequest();
         }
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isExpanded]);
+  }, [isOpen]);
 
   const handleCloseHover = () => {
+    if (prefersReducedMotion()) return;
     gsap.to(closeBtnRef.current, {
       rotation: 90,
       duration: 0.4,
@@ -422,20 +474,12 @@ useEffect(() => {
   };
 
   const handleCloseHoverOut = () => {
+    if (prefersReducedMotion()) return;
     gsap.to(closeBtnRef.current, {
       rotation: 0,
       duration: 0.4,
       ease: "power2.out",
     });
-  };
-
-  const handleExpandClick = () => {
-    setIsExpanded(true);
-    tlExpand.current.play();
-  };
-
-  const handleCloseClick = () => {
-    tlExpand.current.reverse();
   };
 
   const linksData = [
@@ -469,25 +513,34 @@ useEffect(() => {
           </div>
         </div>
         <div className="btn-wrapper">
-          <div className="expander-overlay" ref={expanderRef}></div>
-          <div
+          <button
+            type="button"
             className="magnetic-btn"
             ref={btnRef}
-            onClick={handleExpandClick}
+            onClick={onOpen}
+            aria-label={t.contact.cta}
           >
             <span ref={btnTextRef}>{t.contact.cta}</span>
-          </div>
+          </button>
         </div>
       </div>
 
       <div
         className="contact-links-overlay"
         ref={overlayRef}
-        style={{
-          pointerEvents: isExpanded ? "all" : "none",
-          visibility: isExpanded ? "visible" : "hidden",
-        }}
+        role="dialog"
+        aria-modal="true"
+        aria-hidden={!isOpen}
+        aria-label={
+          language === "es" ? "Canales de contacto" : "Contact channels"
+        }
       >
+        <div
+          className="contact-overlay-backdrop"
+          ref={overlayBackdropRef}
+          aria-hidden="true"
+        />
+
         <div className="links-container">
           {linksData.map((link, i) => (
             <WavyLink
@@ -504,10 +557,14 @@ useEffect(() => {
             type="button"
             className="close-btn"
             ref={closeBtnRef}
-            onClick={handleCloseClick}
+            onClick={handleCloseRequest}
             onMouseEnter={handleCloseHover}
             onMouseLeave={handleCloseHoverOut}
-            aria-label="Cerrar menú de contacto"
+            aria-label={
+              language === "es"
+                ? "Cerrar menú de contacto"
+                : "Close contact menu"
+            }
           >
             <svg
               width="60"

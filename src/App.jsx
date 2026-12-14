@@ -31,6 +31,7 @@ function App() {
   const [introFinished, setIntroFinished] = useState(false);
   const [lenis, setLenis] = useState(null);
   const [isResumeOpen, setIsResumeOpen] = useState(false);
+  const [isContactOpen, setIsContactOpen] = useState(false);
 
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
@@ -79,7 +80,7 @@ function App() {
     }
   }, [introFinished]);
 
-// 1. Resetear a 0px SOLO al iniciar / terminar el SplashScreen
+  // 1. Resetear a 0px SOLO al iniciar / terminar el SplashScreen
   useEffect(() => {
     if (!introFinished) {
       window.scrollTo(0, 0);
@@ -122,7 +123,7 @@ function App() {
       if (navbar) {
         gsap.to(navbar, { autoAlpha: 0, duration: 0.3, ease: "power2.out" });
       }
-    } else {
+    } else if (!isContactOpen) {
       document.documentElement.style.overflowY = "scroll";
       document.body.style.overflowY = "visible";
       document.documentElement.style.overflowX = "hidden";
@@ -140,7 +141,7 @@ function App() {
         ScrollTrigger.refresh();
       }
     }
-  }, [isResumeOpen, introFinished, lenis]);
+  }, [isResumeOpen, isContactOpen, introFinished, lenis]);
 
   return (
     <div className="app-container">
@@ -149,6 +150,7 @@ function App() {
         startAnimation={introFinished}
         lenis={lenis}
         onOpenResume={() => setIsResumeOpen(true)}
+        onOpenContact={() => setIsContactOpen(true)}
       />
 
       <main className="main-content">
@@ -156,7 +158,13 @@ function App() {
         <Bio />
         <Marquee />
         <Projects lenis={lenis} />
-        <Contact lenis={lenis} onOpenResume={() => setIsResumeOpen(true)} />
+        <Contact
+          lenis={lenis}
+          isOpen={isContactOpen}
+          onOpen={() => setIsContactOpen(true)}
+          onClose={() => setIsContactOpen(false)}
+          onOpenResume={() => setIsResumeOpen(true)}
+        />
       </main>
 
       {introFinished && (
