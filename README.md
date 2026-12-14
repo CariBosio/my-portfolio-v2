@@ -25,9 +25,9 @@ An editorial, scroll-driven portfolio engineered to bridge **clinical psychology
 
 ## Key Features & Engineering Highlights
 
-### 1. Editorial Motion, Navigation & Smooth Scroll Pipeline
+### 1. Editorial Motion, Global Contact Curtain & Smooth Scroll Pipeline
 * **Lenis + GSAP ScrollTrigger Synchronization:** Inertia-driven smooth scrolling coupled with pinned timelines, scrubbed typography reveals, manual scroll restoration on boot, and 2D-rendered subpixel-rounded transforms to preserve crisp font rendering.
-* **Crossfade Navigation & Persistent Dossier Pill (`Navbar`):** Concave edge scrim on scroll, programmatic crossfade section jumps (preventing visual jitter across pinned sections), a responsive full-screen menu overlay with an editorial Dossier card, and a persistent magnetic `Dossier // AI` capsule.
+* **Crossfade Navigation & Persistent `● Contact` Pill (`Navbar`):** Concave edge scrim on scroll, programmatic crossfade section jumps (preventing visual jitter across pinned sections), a responsive full-screen menu overlay with an editorial Dossier card, and a persistent magnetic `● Contact` capsule that triggers the radial full-screen Contact curtain (`Email`, `LinkedIn`, `GitHub`, `CodePen`, `WhatsApp`, and `Resume`) from anywhere on the page.
 * **Interactive Bio Switch (`Structure` vs. `Meaning`):** A stateful comparative toggle contrasting engineering discipline (React ecosystem, Clean Code, performance) with psychological principles (cognitive UX, friction reduction, emotional design).
 * **Pinned Stacked Case Studies (`Selected Works`):** Four stacked project cards (*NuevaMente*, *Mentis AI*, *World Scroll*, *QualityTrack*) featuring dynamic accent theming, custom media frames (`ProjectMediaFrame`), interactive progress indices, and an SVG calligraphic guide pointing to the **Lab & Experiments** archive modal.
 
@@ -57,7 +57,7 @@ An editorial, scroll-driven portfolio engineered to bridge **clinical psychology
 ## Project Architecture
 
 ```text
-my-portfolio/
+my-portfolio-v2/
 ├── api/
 │   └── chat.js                     # Serverless endpoint for CARINA.AI (Gemini 2.5 Flash)
 ├── public/
@@ -71,10 +71,10 @@ my-portfolio/
 ├── src/
 │   ├── components/
 │   │   ├── Bio/                    # Block-reveal quote & Structure/Meaning switch
-│   │   ├── Contact/                # Contact curtain, micro-footer & ResumeDossierModal
+│   │   ├── Contact/                # Radial contact curtain, micro-footer & ResumeDossierModal
 │   │   ├── Hero/                   # Scroll-linked portrait & editorial typography
 │   │   ├── Marquee/                # Dual kinetic typography ribbons
-│   │   ├── Navbar/                 # Crossfade nav, magnetic Dossier pill & ES/EN switcher
+│   │   ├── Navbar/                 # Crossfade nav, persistent Contact pill & ES/EN switcher
 │   │   ├── Projects/               # Pinned card stack, ProjectMediaFrame & LabModal
 │   │   └── SplashScreen/           # Initial calligraphic signature reveal
 │   ├── context/                    # LanguageContext & custom hooks
@@ -112,8 +112,8 @@ my-portfolio/
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/CariBosio/my-portfolio.git
-cd my-portfolio
+git clone [https://github.com/CariBosio/my-portfolio-v2.git](https://github.com/CariBosio/my-portfolio-v2.git)
+cd my-portfolio-v2
 
 # 2. Install dependencies
 npm install
