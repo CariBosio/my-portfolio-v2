@@ -8,6 +8,8 @@ const Logo = forwardRef((props, ref) => {
         viewBox="0 0 193 113"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+        focusable="false"
       >
         {/* --- GRUPO 1: PARTE GEOMÉTRICA --- */}
         <g className="geo-part">

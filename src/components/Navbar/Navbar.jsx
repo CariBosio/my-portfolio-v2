@@ -24,6 +24,10 @@ const Navbar = ({ startAnimation, lenis, onOpenResume }) => {
   const line1Ref = useRef(null);
   const line2Ref = useRef(null);
 
+  const prefersReducedMotion = () =>
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
   const dossierPillLabel =
     language === "es" ? "Dossier // IA" : "Dossier // AI";
   const dossierCardKicker =
@@ -38,25 +42,30 @@ const Navbar = ({ startAnimation, lenis, onOpenResume }) => {
       : "Explore my background or query my profile live";
 
   useEffect(() => {
-    if (startAnimation) {
-      gsap.fromTo(
-        navRef.current,
-        { y: -30, autoAlpha: 0 },
-        {
-          y: 0,
-          autoAlpha: 1,
-          duration: 0.8,
-          ease: "power3.out",
-          clearProps: "transform",
-        },
-      );
+    if (!startAnimation || !navRef.current) return;
+
+    if (prefersReducedMotion()) {
+      gsap.set(navRef.current, { y: 0, autoAlpha: 1, clearProps: "transform" });
+      return;
     }
+
+    gsap.fromTo(
+      navRef.current,
+      { y: -30, autoAlpha: 0 },
+      {
+        y: 0,
+        autoAlpha: 1,
+        duration: 0.8,
+        ease: "power3.out",
+        clearProps: "transform",
+      },
+    );
   }, [startAnimation]);
 
   // --- MICRO-INTERACCIÓN MAGNÉTICA EN LA PILL DEL DOSSIER ---
   useLayoutEffect(() => {
     const pill = dossierPillRef.current;
-    if (!pill) return;
+    if (!pill || prefersReducedMotion()) return;
 
     const xTo = gsap.quickTo(pill, "x", { duration: 0.45, ease: "power3.out" });
     const yTo = gsap.quickTo(pill, "y", { duration: 0.45, ease: "power3.out" });
@@ -109,8 +118,10 @@ const Navbar = ({ startAnimation, lenis, onOpenResume }) => {
     const targetElement = document.getElementById(id);
     if (!targetElement) return;
 
-    if (!lenis) {
-      targetElement.scrollIntoView({ behavior: "smooth" });
+    if (!lenis || prefersReducedMotion()) {
+      targetElement.scrollIntoView({
+        behavior: prefersReducedMotion() ? "auto" : "smooth",
+      });
       return;
     }
 
@@ -143,6 +154,13 @@ const Navbar = ({ startAnimation, lenis, onOpenResume }) => {
         });
       },
     });
+  };
+
+  const handleNavKeyDown = (e, id) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      scrollToSection(id);
+    }
   };
 
   const handleOpenDossier = (fromOverlay = false) => {
@@ -216,13 +234,38 @@ const Navbar = ({ startAnimation, lenis, onOpenResume }) => {
   }, []);
 
   useEffect(() => {
-    if (menuTl.current) {
-      if (isMenuOpen) {
-        menuTl.current.play();
-      } else {
-        menuTl.current.reverse();
-      }
+    if (!menuTl.current) return;
+
+    if (prefersReducedMotion()) {
+      menuTl.current.progress(isMenuOpen ? 1 : 0);
+      return;
     }
+
+    if (isMenuOpen) {
+      menuTl.current.play();
+    } else {
+      menuTl.current.reverse();
+    }
+  }, [isMenuOpen]);
+
+  // --- CIERRE DEL MENÚ OVERLAY CON ESCAPE ---
+  useEffect(() => {
+    if (!isMenuOpen) return;
+
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        const isDossierVisible = Boolean(
+          document.querySelector(".editorial-dossier-sheet"),
+        );
+        if (!isDossierVisible) {
+          setIsMenuOpen(false);
+          burgerRef.current?.focus();
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isMenuOpen]);
 
   // --- BLOQUEA EL SCROLL DE FONDO MIENTRAS EL MENÚ OVERLAY ESTÁ ABIERTO ---
@@ -331,22 +374,64 @@ const Navbar = ({ startAnimation, lenis, onOpenResume }) => {
     return () => mm.revert();
   }, [startAnimation]);
 
+  const menuToggleLabel = isMenuOpen
+    ? language === "es"
+      ? "Cerrar menú de navegación"
+      : "Close navigation menu"
+    : language === "es"
+      ? "Abrir menú de navegación"
+      : "Open navigation menu";
+
+  const dossierPillAria =
+    language === "es"
+      ? "Abrir Dossier Ejecutivo y asistente Carina AI"
+      : "Open Executive Dossier and Carina AI assistant";
+
   return (
     <>
       <nav
         className={`navbar ${isPastHero && !isMenuOpen ? "is-past-hero" : ""} ${isMenuOpen ? "is-menu-open" : ""}`}
         ref={navRef}
+        aria-label={
+          language === "es" ? "Navegación principal" : "Primary navigation"
+        }
       >
         <div className="navbar-logo-placeholder"></div>
 
         <div className="nav-controls">
           <ul className="navbar-links" ref={linksRef}>
-            <li onClick={() => scrollToSection("home")}>{t.nav.home}</li>
-            <li onClick={() => scrollToSection("about")}>{t.nav.bio}</li>
-            <li onClick={() => scrollToSection("projects")}>
+            <li
+              role="button"
+              tabIndex={0}
+              onClick={() => scrollToSection("home")}
+              onKeyDown={(e) => handleNavKeyDown(e, "home")}
+            >
+              {t.nav.home}
+            </li>
+            <li
+              role="button"
+              tabIndex={0}
+              onClick={() => scrollToSection("about")}
+              onKeyDown={(e) => handleNavKeyDown(e, "about")}
+            >
+              {t.nav.bio}
+            </li>
+            <li
+              role="button"
+              tabIndex={0}
+              onClick={() => scrollToSection("projects")}
+              onKeyDown={(e) => handleNavKeyDown(e, "projects")}
+            >
               {t.nav.projects}
             </li>
-            <li onClick={() => scrollToSection("contact")}>{t.nav.contact}</li>
+            <li
+              role="button"
+              tabIndex={0}
+              onClick={() => scrollToSection("contact")}
+              onKeyDown={(e) => handleNavKeyDown(e, "contact")}
+            >
+              {t.nav.contact}
+            </li>
           </ul>
 
           {/* CÁPSULA PERSISTENTE (ANTES DE ES/EN EN DESKTOP Y JUNTO A HAMBURGUESA AL SCROLLEAR) */}
@@ -355,6 +440,7 @@ const Navbar = ({ startAnimation, lenis, onOpenResume }) => {
             ref={dossierPillRef}
             className="nav-dossier-pill"
             onClick={() => handleOpenDossier(isMenuOpen)}
+            aria-label={dossierPillAria}
           >
             <span className="pill-dot" aria-hidden="true" />
             <span>{dossierPillLabel}</span>
@@ -368,14 +454,27 @@ const Navbar = ({ startAnimation, lenis, onOpenResume }) => {
             <LanguageToggle />
           </div>
 
-          <div className="hamburger-btn" ref={burgerRef} onClick={toggleMenu}>
+          <button
+            type="button"
+            className="hamburger-btn"
+            ref={burgerRef}
+            onClick={toggleMenu}
+            aria-label={menuToggleLabel}
+            aria-expanded={isMenuOpen}
+            aria-controls="mobile-nav-overlay"
+          >
             <div className="line line-1" ref={line1Ref}></div>
             <div className="line line-2" ref={line2Ref}></div>
-          </div>
+          </button>
         </div>
       </nav>
 
-      <div className="menu-overlay" ref={menuRef}>
+      <div
+        id="mobile-nav-overlay"
+        className="menu-overlay"
+        ref={menuRef}
+        aria-hidden={!isMenuOpen}
+      >
         <div className="menu-ambient-glow" aria-hidden="true" />
 
         <div className="menu-grid-layout">
@@ -383,28 +482,40 @@ const Navbar = ({ startAnimation, lenis, onOpenResume }) => {
             <ul>
               <li
                 className="menu-link-item"
+                role="button"
+                tabIndex={isMenuOpen ? 0 : -1}
                 onClick={() => scrollToSection("home")}
+                onKeyDown={(e) => handleNavKeyDown(e, "home")}
               >
                 <span className="number">01</span>
                 <span className="link-text">{t.nav.home}</span>
               </li>
               <li
                 className="menu-link-item"
+                role="button"
+                tabIndex={isMenuOpen ? 0 : -1}
                 onClick={() => scrollToSection("about")}
+                onKeyDown={(e) => handleNavKeyDown(e, "about")}
               >
                 <span className="number">02</span>
                 <span className="link-text">{t.nav.bio}</span>
               </li>
               <li
                 className="menu-link-item"
+                role="button"
+                tabIndex={isMenuOpen ? 0 : -1}
                 onClick={() => scrollToSection("projects")}
+                onKeyDown={(e) => handleNavKeyDown(e, "projects")}
               >
                 <span className="number">03</span>
                 <span className="link-text">{t.nav.projects}</span>
               </li>
               <li
                 className="menu-link-item"
+                role="button"
+                tabIndex={isMenuOpen ? 0 : -1}
                 onClick={() => scrollToSection("contact")}
+                onKeyDown={(e) => handleNavKeyDown(e, "contact")}
               >
                 <span className="number">04</span>
                 <span className="link-text">{t.nav.contact}</span>
@@ -421,6 +532,7 @@ const Navbar = ({ startAnimation, lenis, onOpenResume }) => {
             <button
               type="button"
               className="menu-dossier-card"
+              tabIndex={isMenuOpen ? 0 : -1}
               onClick={() => handleOpenDossier(true)}
             >
               <div className="card-top-row">

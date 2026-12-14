@@ -173,11 +173,14 @@
   }
 
   /* HAMBURGUESA (ABSOLUTA EN DESKTOP PARA NO DESPLAZAR LOS LINKS EN 0px) */
-  .hamburger-btn {
+ .hamburger-btn {
     position: absolute;
     right: 0;
     width: 40px;
     height: 40px;
+    padding: 0;
+    border: none;
+    background: transparent;
     flex-shrink: 0;
     cursor: pointer;
     display: flex;
@@ -202,7 +205,8 @@
       width: 20px;
     }
 
-    &:hover {
+    &:hover,
+    &:focus-visible {
       .line-1,
       .line-2 {
         background-color: var(--accent-color);
