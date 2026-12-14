@@ -1,5 +1,5 @@
 // src/App.jsx
-import React, { useState, useEffect, useLayoutEffect } from "react";
+import React, { useState, useEffect, useLayoutEffect, lazy, Suspense } from "react";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -11,9 +11,13 @@ import Bio from "./components/Bio/Bio";
 import Marquee from "./components/Marquee/Marquee";
 import Projects from "./components/Projects/Projects";
 import Contact from "./components/Contact/Contact";
-import ResumeDossierModal from "./components/Contact/ResumeDossierModal";
 import { useLanguage } from "./context/useLanguage";
 import "./App.css";
+
+const loadResumeDossierModal = () =>
+  import("./components/Contact/ResumeDossierModal");
+
+const ResumeDossierModal = lazy(loadResumeDossierModal);
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -35,6 +39,12 @@ function App() {
   }, []);
 
   useEffect(() => {
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    if (prefersReducedMotion) return;
+
     const lenisInstance = new Lenis({
       duration: 1.2,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
@@ -61,6 +71,13 @@ function App() {
       lenisInstance.destroy();
     };
   }, []);
+
+  // Precarga en segundo plano el chunk del Dossier cuando termina el Splash
+  useEffect(() => {
+    if (introFinished) {
+      loadResumeDossierModal();
+    }
+  }, [introFinished]);
 
   useEffect(() => {
     if (!lenis) return;
@@ -131,12 +148,16 @@ function App() {
         <Contact lenis={lenis} onOpenResume={() => setIsResumeOpen(true)} />
       </main>
 
-      <ResumeDossierModal
-        key={language}
-        isOpen={isResumeOpen}
-        onClose={() => setIsResumeOpen(false)}
-        pdfUrl="/CARINA BOSIO - CV - 2026.pdf"
-      />
+      {introFinished && (
+        <Suspense fallback={null}>
+          <ResumeDossierModal
+            key={language}
+            isOpen={isResumeOpen}
+            onClose={() => setIsResumeOpen(false)}
+            pdfUrl="/CARINA BOSIO - CV - 2026.pdf"
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

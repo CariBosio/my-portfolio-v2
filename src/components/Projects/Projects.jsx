@@ -1,13 +1,14 @@
 // src/components/Projects/Projects.jsx
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, lazy, Suspense } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLanguage } from "../../context/useLanguage";
 import { projectsData } from "../../data/projectsData";
-import LabModal from "./LabModal";
 import ProjectMediaFrame from "./ProjectMediaFrame";
 import "./Projects.scss";
+
+const LabModal = lazy(() => import("./LabModal"));
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -113,9 +114,37 @@ const Projects = ({ lenis }) => {
         {
           isMobile: "(max-width: 900px)",
           isDesktop: "(min-width: 901px)",
+          reduceMotion: "(prefers-reduced-motion: reduce)",
         },
         (context) => {
-          const { isMobile } = context.conditions;
+          const { isMobile, reduceMotion } = context.conditions;
+
+          if (reduceMotion) {
+            gsap.set(headerRef.current, {
+              y: isMobile ? "-35dvh" : 0,
+              scale: isMobile ? 0.56 : 0.5,
+              opacity: 1,
+            });
+            gsap.set(
+              [
+                progressBarContainerRef.current,
+                indicesContainerRef.current,
+                labTriggerRef.current,
+              ],
+              { autoAlpha: 1, y: 0, scale: 1 },
+            );
+            projectsData.forEach((data, i) => {
+              if (cards[i]) {
+                gsap.set(cards[i], {
+                  xPercent: -50,
+                  yPercent: -50,
+                  top: isMobile ? "53%" : "50%",
+                  rotation: 0,
+                });
+              }
+            });
+            return;
+          }
 
           // Posición inicial de las tarjetas
           projectsData.forEach((data, i) => {
@@ -306,11 +335,15 @@ const Projects = ({ lenis }) => {
   );
 
   const handleIndexClick = (index) => {
-    if (!tlRef.current || !lenis) return;
+    if (!tlRef.current) return;
     const labelName = "card-" + index;
-    const targetScroll = tlRef.current.scrollTrigger.labelToScroll(labelName);
+    const targetScroll = tlRef.current.scrollTrigger?.labelToScroll(labelName);
     if (targetScroll !== undefined) {
-      lenis.scrollTo(targetScroll, { duration: 2, lock: true, force: true });
+      if (lenis) {
+        lenis.scrollTo(targetScroll, { duration: 2, lock: true, force: true });
+      } else {
+        window.scrollTo({ top: targetScroll, behavior: "smooth" });
+      }
     }
   };
 
@@ -336,7 +369,7 @@ const Projects = ({ lenis }) => {
       id="projects"
     >
       <div className="sticky-header" ref={headerRef}>
-        <h1>{t.projects.sectionTitle}</h1>
+        <h2>{t.projects.sectionTitle}</h2>
       </div>
 
       <div className="progress-bar" ref={progressBarContainerRef}>
@@ -425,7 +458,7 @@ const Projects = ({ lenis }) => {
               <a
                 href={item.githubUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="action-link"
               >
                 {t.projects.viewCode} <GithubIcon />
@@ -433,7 +466,7 @@ const Projects = ({ lenis }) => {
               <a
                 href={item.liveUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="action-link highlight"
                 style={{
                   "--link-stroke": item.color,
@@ -447,9 +480,9 @@ const Projects = ({ lenis }) => {
 
           <div className="card-body">
             <div className="card-info">
-              <h2 className="project-title" style={{ color: item.color }}>
+              <h3 className="project-title" style={{ color: item.color }}>
                 {item.title} <span>{item.highlight}</span>
-              </h2>
+              </h3>
               <p className="project-description">{getProjectDesc(item.id)}</p>
             </div>
 
@@ -480,11 +513,15 @@ const Projects = ({ lenis }) => {
 
       <div className="section-glow-bridge"></div>
 
-      <LabModal
-        isOpen={isLabOpen}
-        onClose={() => setIsLabOpen(false)}
-        lenis={lenis}
-      />
+      {isLabOpen && (
+        <Suspense fallback={null}>
+          <LabModal
+            isOpen={isLabOpen}
+            onClose={() => setIsLabOpen(false)}
+            lenis={lenis}
+          />
+        </Suspense>
+      )}
     </section>
   );
 };
