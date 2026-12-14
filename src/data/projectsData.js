@@ -11,9 +11,9 @@ export const projectsData = [
     liveUrl: "https://novamind.techgk.cl/",
     githubUrl:
       "https://github.com/No-Country-simulation/G10-LATAM-equipo10NovaMind",
-    image: "/images/NuevaMente.png",
-    color: "#c084fc", // Violeta característico de NuevaMente
-    bgColor: "#17121d", // Tinte violeta profundo / Deep Void
+    image: "/images/NuevaMente.webp",
+    color: "#c084fc",
+    bgColor: "#17121d", 
     borderColor: "rgba(192, 132, 252, 0.28)",
     rotation: 0,
     endRotation: -6,
@@ -39,9 +39,9 @@ export const projectsData = [
     //   "AI clinical assistant featuring RAG architecture for context-aware knowledge retrieval and empathetic conversational flows.",
     liveUrl: "https://mentis-rag-agent.vercel.app/",
     githubUrl: "https://github.com/CariBosio/mentis-rag-agent",
-    image: "/images/Mentis.png",
-    color: "#77d16e", // Tono exacto de Mentis
-    bgColor: "#111a12", // Fondo oscuro con sutil tinte verde
+    image: "/images/Mentis.webp",
+    color: "#77d16e", 
+    bgColor: "#111a12", 
     borderColor: "rgba(119, 209, 110, 0.28)",
     rotation: 5,
     endRotation: 2,
@@ -68,9 +68,9 @@ export const projectsData = [
     // "Creative frontend editorial experiment exploring international cultures, AI-generated insights via Google Gemini, and responsive GSAP scroll triggers integrated with serverless Neon PostgreSQL."
     liveUrl: "https://word-animation-scroll.vercel.app/",
     githubUrl: "https://github.com/CariBosio/word-animation-scroll",
-    image: "/images/Countries.png",
-    color: "#4d8df7", // Azul editorial legible (base #0442a1 con luminosidad de contraste)
-    bgColor: "#0d1424", // Azul noche profundo
+    image: "/images/Countries.webp",
+    color: "#4d8df7", 
+    bgColor: "#0d1424", 
     borderColor: "rgba(77, 141, 247, 0.3)",
     rotation: -4,
     endRotation: -4,
@@ -92,9 +92,9 @@ export const projectsData = [
     highlight: "Track",
     liveUrl: "https://s08-26-equipo-36.vercel.app/",
     githubUrl: "https://github.com/No-Country-simulation/S08-26-equipo-36",
-    image: "/images/QualityTrack.png",
-    color: "#fd9f12", // Ámbar/Naranja institucional de QualityTrack
-    bgColor: "#1f160a", // Tinte carbón cálido
+    image: "/images/QualityTrack.webp",
+    color: "#fd9f12", 
+    bgColor: "#1f160a", 
     borderColor: "rgba(253, 159, 18, 0.3)",
     rotation: 3,
     endRotation: 0,
