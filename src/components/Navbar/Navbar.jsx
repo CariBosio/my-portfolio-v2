@@ -100,7 +100,7 @@ const Navbar = ({ startAnimation, lenis, onOpenResume, onOpenContact }) => {
 
     const st = ScrollTrigger.create({
       trigger: heroSection,
-      start: () => (window.innerWidth <= 900 ? "top+=180 top" : "top+=420 top"),
+      start: () => (window.innerWidth <= 900 ? "top+=320 top" : "top+=720 top"),
       end: "max",
       invalidateOnRefresh: true,
       onEnter: () => setIsPastHero(true),
@@ -346,7 +346,7 @@ const Navbar = ({ startAnimation, lenis, onOpenResume, onOpenContact }) => {
             },
           });
 
-         tl.to(linksRef.current, {
+          tl.to(linksRef.current, {
             autoAlpha: 0,
             x: 35,
             pointerEvents: "none",
@@ -422,35 +422,20 @@ const Navbar = ({ startAnimation, lenis, onOpenResume, onOpenContact }) => {
 
         <div className="nav-controls">
           <ul className="navbar-links" ref={linksRef}>
-            <li
-              role="button"
-              tabIndex={0}
-              onClick={() => scrollToSection("home")}
-              onKeyDown={(e) =>
-                handleNavKeyDown(e, () => scrollToSection("home"))
-              }
-            >
-              {t.nav.home}
+            <li>
+              <button type="button" onClick={() => scrollToSection("home")}>
+                {t.nav.home}
+              </button>
             </li>
-            <li
-              role="button"
-              tabIndex={0}
-              onClick={() => scrollToSection("about")}
-              onKeyDown={(e) =>
-                handleNavKeyDown(e, () => scrollToSection("about"))
-              }
-            >
-              {t.nav.bio}
+            <li>
+              <button type="button" onClick={() => scrollToSection("about")}>
+                {t.nav.bio}
+              </button>
             </li>
-            <li
-              role="button"
-              tabIndex={0}
-              onClick={() => scrollToSection("projects")}
-              onKeyDown={(e) =>
-                handleNavKeyDown(e, () => scrollToSection("projects"))
-              }
-            >
-              {t.nav.projects}
+            <li>
+              <button type="button" onClick={() => scrollToSection("projects")}>
+                {t.nav.projects}
+              </button>
             </li>
           </ul>
 

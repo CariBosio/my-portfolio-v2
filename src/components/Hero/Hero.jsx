@@ -315,13 +315,9 @@ const Hero = ({ startAnimation }) => {
           </h1>
         </div>
         <div className="subtitle-wrapper">
-          <p
-            className="hero-subtitle"
-            ref={subtitleRef}
-            aria-label={t.hero.subtitle}
-          >
-            {t.hero.subtitle}
-          </p>
+         <p className="hero-subtitle" ref={subtitleRef}>
+  {t.hero.subtitle}
+</p>
         </div>
       </div>
 
