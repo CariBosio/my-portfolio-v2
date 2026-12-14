@@ -80,22 +80,32 @@ function App() {
   }, [introFinished]);
 
   useEffect(() => {
-    if (!lenis) return;
-
     if (!introFinished) {
       window.scrollTo(0, 0);
-      lenis.scrollTo(0, { immediate: true, force: true });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+      if (lenis) {
+        lenis.scrollTo(0, { immediate: true, force: true });
+        lenis.stop();
+      }
       document.documentElement.style.overflow = "hidden";
       document.body.style.overflow = "hidden";
-      lenis.stop();
     } else if (!isResumeOpen) {
+      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+
       document.documentElement.style.overflowY = "scroll";
       document.body.style.overflowY = "visible";
       document.documentElement.style.overflowX = "hidden";
       document.body.style.overflowX = "hidden";
 
-      lenis.start();
-      ScrollTrigger.refresh();
+      if (lenis) {
+        lenis.scrollTo(0, { immediate: true, force: true });
+        lenis.start();
+      }
+
+      ScrollTrigger.refresh(true);
     }
   }, [introFinished, isResumeOpen, lenis]);
 
