@@ -513,15 +513,13 @@ const Projects = ({ lenis }) => {
 
       <div className="section-glow-bridge"></div>
 
-      {isLabOpen && (
-        <Suspense fallback={null}>
-          <LabModal
-            isOpen={isLabOpen}
-            onClose={() => setIsLabOpen(false)}
-            lenis={lenis}
-          />
-        </Suspense>
-      )}
+    <Suspense fallback={null}>
+        <LabModal
+          isOpen={isLabOpen}
+          onClose={() => setIsLabOpen(false)}
+          lenis={lenis}
+        />
+      </Suspense>
     </section>
   );
 };

@@ -43,13 +43,15 @@ export default function LabModal({ isOpen, onClose, lenis }) {
   const modalRef = useRef(null);
   const contentRef = useRef(null);
   const listRef = useRef(null);
-  // const savedScrollY = useRef(0);
+  const hasOpenedOnce = useRef(false);
 
-// Bloquea el scroll del fondo mediante Lenis + overflow sin alterar window.scrollY ni ScrollTrigger
   useEffect(() => {
-    if (!modalRef.current || !contentRef.current) return;
+    const modal = modalRef.current;
+    const content = contentRef.current;
+    if (!modal || !content) return;
 
     if (isOpen) {
+      hasOpenedOnce.current = true;
       if (lenis) lenis.stop();
       document.documentElement.style.overflow = "hidden";
       document.body.style.overflow = "hidden";
@@ -58,14 +60,15 @@ export default function LabModal({ isOpen, onClose, lenis }) {
         listRef.current.scrollTop = 0;
       }
 
-      gsap.to(modalRef.current, {
+      gsap.to(modal, {
         autoAlpha: 1,
         duration: 0.35,
         ease: "power2.out",
+        overwrite: "auto",
       });
 
       gsap.fromTo(
-        contentRef.current.querySelectorAll(".lab-row"),
+        content.querySelectorAll(".lab-row"),
         { y: 20, opacity: 0 },
         {
           y: 0,
@@ -74,27 +77,34 @@ export default function LabModal({ isOpen, onClose, lenis }) {
           stagger: 0.05,
           ease: "power3.out",
           delay: 0.06,
+          overwrite: "auto",
         },
       );
     } else {
-      gsap.to(modalRef.current, {
+      gsap.to(modal, {
         autoAlpha: 0,
         duration: 0.25,
         ease: "power2.in",
+        overwrite: "auto",
       });
 
-      document.documentElement.style.overflow = "";
-      document.body.style.overflow = "";
-      if (lenis) lenis.start();
-    }
+      if (hasOpenedOnce.current) {
+        document.documentElement.classList.remove("lenis-stopped");
+        document.documentElement.style.overflow = "";
+        document.body.style.overflow = "";
+        document.documentElement.style.overflowY = "scroll";
+        document.body.style.overflowY = "visible";
+        document.documentElement.style.overflowX = "hidden";
+        document.body.style.overflowX = "hidden";
 
-    return () => {
-      document.documentElement.style.overflow = "";
-      document.body.style.overflow = "";
-    };
+        if (lenis) {
+          lenis.start();
+        }
+      }
+    }
   }, [isOpen, lenis]);
 
-  // Cierre únicamente con tecla Escape (además del botón X y clic fuera)
+  // Cierre con tecla Escape (además del botón X y clic fuera)
   useEffect(() => {
     if (!isOpen) return;
 
