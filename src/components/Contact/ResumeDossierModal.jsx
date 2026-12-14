@@ -583,9 +583,9 @@ const ResumeDossierModal = ({
               id="ed-sec-profile"
               className={`ed-hero-header ed-reveal ${highlightedSection === "profile" ? "section-flash" : ""}`}
             >
-              <h2 className="ed-monumental-name">
+              <h1 className="ed-monumental-name">
                 Carina <span>Bosio</span>
-              </h2>
+              </h1>
               <p className="ed-monumental-role">{dossier.header.role}</p>
 
               <div className="ed-manifesto-grid">
