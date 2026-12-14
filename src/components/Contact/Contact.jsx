@@ -1,5 +1,5 @@
 // src/components/Contact/Contact.jsx
-import React, { useRef, useEffect } from "react";
+import React, { useRef, useEffect, useCallback } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -435,7 +435,7 @@ const Contact = ({ lenis, isOpen, onOpen, onClose, onOpenResume }) => {
     };
   }, [isOpen]);
 
-  const handleCloseRequest = () => {
+  const handleCloseRequest = useCallback(() => {
     if (prefersReducedMotion()) {
       if (onCloseRef.current) onCloseRef.current();
       return;
@@ -443,7 +443,7 @@ const Contact = ({ lenis, isOpen, onOpen, onClose, onOpenResume }) => {
     if (tlExpand.current) {
       tlExpand.current.reverse();
     }
-  };
+  }, []);
 
   // Cerrar overlay con tecla Escape (si el Dossier no está abierto encima)
   useEffect(() => {
@@ -462,7 +462,7 @@ const Contact = ({ lenis, isOpen, onOpen, onClose, onOpenResume }) => {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen]);
+  }, [isOpen, handleCloseRequest]);
 
   const handleCloseHover = () => {
     if (prefersReducedMotion()) return;
