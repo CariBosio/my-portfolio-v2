@@ -79,6 +79,7 @@ function App() {
     }
   }, [introFinished]);
 
+// 1. Resetear a 0px SOLO al iniciar / terminar el SplashScreen
   useEffect(() => {
     if (!introFinished) {
       window.scrollTo(0, 0);
@@ -90,7 +91,7 @@ function App() {
       }
       document.documentElement.style.overflow = "hidden";
       document.body.style.overflow = "hidden";
-    } else if (!isResumeOpen) {
+    } else {
       window.scrollTo(0, 0);
       document.documentElement.scrollTop = 0;
       document.body.scrollTop = 0;
@@ -107,7 +108,7 @@ function App() {
 
       ScrollTrigger.refresh(true);
     }
-  }, [introFinished, isResumeOpen, lenis]);
+  }, [introFinished, lenis]);
 
   // Bloqueo de scroll y ocultamiento de Navbar al abrir el Dossier desde cualquier punto
   useEffect(() => {
