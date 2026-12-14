@@ -118,16 +118,23 @@ const Hero = ({ startAnimation }) => {
       }
     };
 
-    for (let i = 1; i <= TOTAL_FRAMES; i++) {
+   const isReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const framesToLoad = isReducedMotion ? 1 : TOTAL_FRAMES;
+
+    for (let i = 1; i <= framesToLoad; i++) {
       const img = new Image();
       const num = String(i).padStart(3, "0");
-      img.src = `/frames2/frame_${num}.webp`;
+      img.decoding = "async";
       if (i === 1) {
+        img.fetchPriority = "high";
         img.onload = () => {
           updateCanvasSize();
           render();
         };
       }
+      img.src = `/frames2/frame_${num}.webp`;
       images.push(img);
     }
 

@@ -8,7 +8,12 @@ export default function ProjectMediaFrame({ image, title, color }) {
   const imgRef = useRef(null);
   const glowRef = useRef(null);
 
+  const prefersReducedMotion = () =>
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
   const handleMouseMove = (e) => {
+    if (prefersReducedMotion()) return;
     const frame = frameRef.current;
     if (!frame) return;
 
@@ -44,6 +49,7 @@ export default function ProjectMediaFrame({ image, title, color }) {
   };
 
   const handleMouseEnter = () => {
+    if (prefersReducedMotion()) return;
     if (glowRef.current) {
       gsap.to(glowRef.current, { opacity: 0.45, duration: 0.3 });
     }
@@ -95,12 +101,21 @@ export default function ProjectMediaFrame({ image, title, color }) {
         <div
           className="cursor-glow"
           ref={glowRef}
+          aria-hidden="true"
           style={{
             background: `radial-gradient(circle 90px at 50% 50%, ${color}, transparent 70%)`,
           }}
         ></div>
 
-        <img ref={imgRef} src={image} alt={title} />
+        <img
+          ref={imgRef}
+          src={image}
+          alt={title}
+          width="1280"
+          height="800"
+          loading="lazy"
+          decoding="async"
+        />
       </div>
     </div>
   );

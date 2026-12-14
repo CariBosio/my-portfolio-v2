@@ -27,62 +27,76 @@ const Bio = () => {
   // --- 1. ENTRADA CINEMÁTICA Y BLOCK REVEAL ---
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
+      const mm = gsap.matchMedia();
       const line1 = containerRef.current.querySelector(".line-1-text");
       const line2 = containerRef.current.querySelector(".line-2-text");
       const mask1 = containerRef.current.querySelector(".mask-1");
       const mask2 = containerRef.current.querySelector(".mask-2");
 
-      // Estado inicial invisible de los textos
-      gsap.set([line1, line2], { opacity: 0 });
-
-      // Timeline conectada al scroll (disparo temprano y recorrido ágil)
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: quoteRef.current,
-          start: "top 92%",
-          toggleActions: "play none none reverse",
-          onComplete: () => {
-            hasAnimatedOnce.current = true;
-          },
+      mm.add(
+        {
+          reduceMotion: "(prefers-reduced-motion: reduce)",
+          normal: "(prefers-reduced-motion: no-preference)",
         },
-      });
+        (context) => {
+          const { reduceMotion } = context.conditions;
 
-      // A. Ascenso y desvanecimiento suave del contenedor del título
-      tl.fromTo(
-        quoteRef.current,
-        { y: 40, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.65, ease: "power3.out" },
-      )
+          if (reduceMotion) {
+            hasAnimatedOnce.current = true;
+            gsap.set([quoteRef.current, line1, line2], {
+              opacity: 1,
+              y: 0,
+              clearProps: "transform",
+            });
+            return;
+          }
 
-        // B. Revelado con máscara - Línea 1
-        .fromTo(
-          mask1,
-          { scaleX: 0, transformOrigin: "left center" },
-          { scaleX: 1, duration: 0.52, ease: "power3.inOut" },
-          "-=0.4",
-        )
-        .set(line1, { opacity: 1 })
-        .to(mask1, {
-          scaleX: 0,
-          transformOrigin: "right center",
-          duration: 0.52,
-          ease: "power3.inOut",
-        })
+          gsap.set([line1, line2], { opacity: 0 });
 
-        // C. Revelado con máscara - Línea 2
-        .fromTo(
-          mask2,
-          { scaleX: 0, transformOrigin: "left center" },
-          { scaleX: 1, duration: 0.52, ease: "power3.inOut" },
-          "-=0.45",
-        )
-        .set(line2, { opacity: 1 })
-        .to(mask2, {
-          scaleX: 0,
-          transformOrigin: "right center",
-          duration: 0.52,
-          ease: "power3.inOut",
-        });
+          const tl = gsap.timeline({
+            scrollTrigger: {
+              trigger: quoteRef.current,
+              start: "top 92%",
+              toggleActions: "play none none reverse",
+              onComplete: () => {
+                hasAnimatedOnce.current = true;
+              },
+            },
+          });
+
+          tl.fromTo(
+            quoteRef.current,
+            { y: 40, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.65, ease: "power3.out" },
+          )
+            .fromTo(
+              mask1,
+              { scaleX: 0, transformOrigin: "left center" },
+              { scaleX: 1, duration: 0.52, ease: "power3.inOut" },
+              "-=0.4",
+            )
+            .set(line1, { opacity: 1 })
+            .to(mask1, {
+              scaleX: 0,
+              transformOrigin: "right center",
+              duration: 0.52,
+              ease: "power3.inOut",
+            })
+            .fromTo(
+              mask2,
+              { scaleX: 0, transformOrigin: "left center" },
+              { scaleX: 1, duration: 0.52, ease: "power3.inOut" },
+              "-=0.45",
+            )
+            .set(line2, { opacity: 1 })
+            .to(mask2, {
+              scaleX: 0,
+              transformOrigin: "right center",
+              duration: 0.52,
+              ease: "power3.inOut",
+            });
+        },
+      );
     }, containerRef);
 
     return () => ctx.revert();
@@ -91,6 +105,12 @@ const Bio = () => {
   // --- 2. TRANSICIÓN AL CAMBIAR DE IDIOMA ---
   useEffect(() => {
     if (!hasAnimatedOnce.current) return;
+
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    if (prefersReducedMotion) return;
 
     gsap.fromTo(
       quoteRef.current,
@@ -108,6 +128,12 @@ const Bio = () => {
 
   // --- 3. ANIMACIÓN AL CAMBIAR TABS (DEV / PSYCH) ---
   useLayoutEffect(() => {
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    if (prefersReducedMotion) return;
+
     const ctx = gsap.context(() => {
       gsap.fromTo(
         contentRef.current,
@@ -140,7 +166,7 @@ const Bio = () => {
                 </>
               )}
             </span>
-            <div className="line-mask mask-1"></div>
+            <div className="line-mask mask-1" aria-hidden="true"></div>
           </div>
 
           <div className="line-wrapper">
@@ -157,7 +183,7 @@ const Bio = () => {
                 </>
               )}
             </span>
-            <div className="line-mask mask-2"></div>
+            <div className="line-mask mask-2" aria-hidden="true"></div>
           </div>
         </h2>
       </div>
@@ -192,7 +218,7 @@ const Bio = () => {
             </h3>
             <span className="card-subtitle">
               {activeMode === "dev" ? (
-             <span>{`< ${currentBio.subtitle} >`}</span>
+                <span>{`< ${currentBio.subtitle} >`}</span>
               ) : (
                 <span>Ψ {currentBio.subtitle}</span>
               )}
