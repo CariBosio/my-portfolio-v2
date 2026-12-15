@@ -493,7 +493,7 @@ const Contact = ({ lenis, isOpen, onOpen, onClose, onOpenResume }) => {
     { text: t.contact.links.whatsapp, href: "https://wa.me/5493512322922" },
     {
       text: t.contact.links.resume,
-      href: "/CARINA BOSIO - CV - 2026.pdf",
+      href: language === "en" ? "/CARINA BOSIO - CV - 2026 - EN.pdf" : "/CARINA BOSIO - CV - 2026 - ES.pdf",
       isView: true,
     },
   ];
@@ -633,7 +633,7 @@ const Contact = ({ lenis, isOpen, onOpen, onClose, onOpenResume }) => {
           </a>
           <span className="separator">|</span>
           <a
-            href="/CARINA BOSIO - CV - 2026.pdf"
+            href={language === "en" ? "/CARINA BOSIO - CV - 2026 - EN.pdf" : "/CARINA BOSIO - CV - 2026 - ES.pdf"}
             onClick={(e) => {
               e.preventDefault();
               if (onOpenResume) onOpenResume();

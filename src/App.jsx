@@ -173,7 +173,7 @@ function App() {
             key={language}
             isOpen={isResumeOpen}
             onClose={() => setIsResumeOpen(false)}
-            pdfUrl="/CARINA BOSIO - CV - 2026.pdf"
+            pdfUrl="/CARINA BOSIO - CV - 2026 - ES.pdf"
           />
         </Suspense>
       )}

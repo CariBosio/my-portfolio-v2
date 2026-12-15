@@ -14,7 +14,7 @@ import "./ResumeDossierModal.scss";
 const ResumeDossierModal = ({
   isOpen,
   onClose,
-  pdfUrl = "/CARINA BOSIO - CV - 2026.pdf",
+  // pdfUrl = "/CARINA BOSIO - CV - 2026.pdf",
 }) => {
   const { t, language } = useLanguage();
   const dossier = t.resumeDossier;
@@ -470,7 +470,10 @@ const ResumeDossierModal = ({
         },
       ]);
     } catch {
-      const fallbackRes = generateLocalReply(cleanText, currentMode === "match");
+      const fallbackRes = generateLocalReply(
+        cleanText,
+        currentMode === "match",
+      );
       msgIdCounterRef.current += 1;
       setMessages((prev) => [
         ...prev,
@@ -547,8 +550,16 @@ const ResumeDossierModal = ({
           </button>
 
           <a
-            href={pdfUrl}
-            download="CARINA BOSIO - CV - 2026.pdf"
+            href={
+              language === "en"
+                ? "/CARINA BOSIO - CV - 2026 - EN.pdf"
+                : "/CARINA BOSIO - CV - 2026 - ES.pdf"
+            }
+            download={
+              language === "en"
+                ? "CARINA BOSIO - CV - 2026 - EN.pdf"
+                : "CARINA BOSIO - CV - 2026 - ES.pdf"
+            }
             className="ed-download-btn"
             aria-label={dossier.header.downloadPdf}
           >
