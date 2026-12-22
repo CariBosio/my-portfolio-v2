@@ -127,7 +127,7 @@ export const labExperiments = [
     title: "Nature Knockout Card",
     tech: "React / Vite / CSS Modules / GSAP / SVG Masks / Vercel",
     year: "2026",
-    link: "https://carina-bosio-dev.vercel.app/",
+    link: "https://nature-knockout-card.vercel.app/",
     github: "https://github.com/CariBosio/nature-knockout-card",
   },
   {
